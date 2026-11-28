@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (
 
 import crm_dynamics as crm
 import crm_incontri
+import azioni_crm
+import coda_azioni
 import esporta_word
 import incontri_file as inf
 import llm_locale as llm
@@ -482,6 +484,12 @@ class SchedaIncontri(QWidget):
         self.b_nuovo.setToolTip(tr("Crea un incontro da una registrazione o da un video (anche più file, uno per incontro): trascrizione, parlanti e voci note sul computer, poi la relazione come per l'iPhone. Puoi anche trascinare i file su questa pagina."))
         self.b_nuovo.clicked.connect(self.nuovo_da_media)
         bar.addWidget(self.b_nuovo)
+        # Taccuino Plus: compare solo quando dal telefono arrivano azioni dettate a Tacc
+        self.b_azioni = QPushButton(tr('📋 Azioni CRM'))
+        self.b_azioni.setToolTip(tr('Taccuino Plus: le azioni che hai dettato a Tacc sul telefono, da confermare prima che vadano in Dynamics 365 Sales'))
+        self.b_azioni.clicked.connect(self.apri_azioni)
+        self.b_azioni.setVisible(False)
+        bar.addWidget(self.b_azioni)
         bar.addStretch()
         self.b_cartella = QPushButton(tr('Apri cartella'))
         self.b_cartella.clicked.connect(self.apri_cartella)
@@ -866,9 +874,22 @@ class SchedaIncontri(QWidget):
         self.aggiorna()
         QMessageBox.information(self, tr('Incontro importato'), tr('«{get}» è tra gli Incontri.', get=dati.get('titolo', '')))
 
+    def _aggiorna_azioni(self, tutti):
+        n = azioni_crm.quante_in_coda(tutti)
+        self.b_azioni.setVisible(n > 0 or any((c / azioni_crm.FILE_AZIONI).exists() for c, _d in tutti))
+        self.b_azioni.setText(tr('📋 Azioni CRM ({n})', n=n) if n else tr('📋 Azioni CRM'))
+
+    def apri_azioni(self):
+        if not crm.configurato():
+            QMessageBox.information(self, tr('Dynamics 365'), tr("Prima collega Dynamics in Impostazioni › Dynamics 365 Sales (indirizzo dell'ambiente e accesso)."))
+            return
+        coda_azioni.DialogoCoda(pt.elenco_incontri(), self).exec()
+        self.aggiorna()
+
     def aggiorna(self):
         scelto = self._corrente()[0]
         tutti = pt.elenco_incontri()
+        self._aggiorna_azioni(tutti)
         per_id = {c.name: (c, d) for c, d in tutti}
         # Gruppi (uno a molti): i figli stanno sotto il capogruppo, visibili quando il gruppo è aperto
         self._incontri, self._livello = [], {}

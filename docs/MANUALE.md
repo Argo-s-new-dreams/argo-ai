@@ -659,6 +659,16 @@ Quando un discorso è diviso in più incontri (due giorni di fiera con lo stesso
 2. Su un incontro con la relazione premi **☁️ Invia a Dynamics…**: per ogni contatto Argo propone dove registrarlo (contatto o lead già presenti, oppure nuovo lead); cambia la scelta se serve, correggi i dati, scegli cosa allegare.
 3. **Invia a Dynamics**: alla fine compaiono i link ai record; nella tabella la colonna **CRM** mostra ☁️.
 
+**Azioni CRM dettate a Tacc (Taccuino Plus)**
+
+Con *Taccuino Plus* sull'iPhone puoi dettare a **Tacc**, anche in auto, cosa caricare nel CRM: un lead nuovo, un richiamo fra due mesi, un'opportunità persa. Il telefono non scrive niente in Dynamics: le azioni arrivano qui insieme al dialogo, col Ponte o con *Importa pacchetto…*.
+
+1. In alto compare **📋 Azioni CRM (n)**, con il numero delle azioni in coda.
+2. A sinistra l'elenco; a destra l'azione scelta, con la frase da cui nasce. Argo cerca in Dynamics il **record** giusto (lead, contatto, account od opportunità, per nome, azienda, email o argomento): scegli quello corretto.
+3. Correggi i campi se serve (**Salva correzioni** li tiene per dopo), poi **✓ Conferma e invia a Dynamics**, oppure **Scarta**.
+4. Squalificare un lead e chiudere un'opportunità come persa non si annullano da Argo: Argo chiede conferma.
+5. L'esito resta nell'incontro (`argo-azioni.json`): se il telefono rimanda lo stesso dialogo, le azioni già fatte o scartate non tornano in coda. Formato e tipi di azione: [docs/AZIONI-CRM.md](AZIONI-CRM.md).
+
 ### Clienti (Dynamics 365 Sales)
 
 Pagina dedicata al cliente, accanto agli Incontri: ricerca dell'account, scheda pubblica in stile Client Intel Scout quando il cliente non c'è, e dalla call partecipanti, aziende, relazione e task (Planner o Dynamics). Guida completa: [docs/CLIENTI.md](CLIENTI.md).
