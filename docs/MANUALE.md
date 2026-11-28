@@ -659,9 +659,9 @@ Quando un discorso è diviso in più incontri (due giorni di fiera con lo stesso
 2. Su un incontro con la relazione premi **☁️ Invia a Dynamics…**: per ogni contatto Argo propone dove registrarlo (contatto o lead già presenti, oppure nuovo lead); cambia la scelta se serve, correggi i dati, scegli cosa allegare.
 3. **Invia a Dynamics**: alla fine compaiono i link ai record; nella tabella la colonna **CRM** mostra ☁️.
 
-**Azioni CRM dettate a Tacc (Taccuino Plus)**
+**Azioni CRM dettate a Peppino (Taccuino Plus)**
 
-Con *Taccuino Plus* sull'iPhone puoi dettare a **Tacc**, anche in auto, cosa caricare nel CRM: un lead nuovo, un richiamo fra due mesi, un'opportunità persa. Il telefono non scrive niente in Dynamics: le azioni arrivano qui insieme al dialogo, col Ponte o con *Importa pacchetto…*.
+Con *Taccuino Plus* sull'iPhone puoi dettare a **Peppino**, anche in auto, cosa caricare nel CRM: un lead nuovo, un richiamo fra due mesi, un'opportunità persa. Il telefono non scrive niente in Dynamics: le azioni arrivano qui insieme al dialogo, col Ponte o con *Importa pacchetto…*.
 
 1. In alto compare **📋 Azioni CRM (n)**, con il numero delle azioni in coda.
 2. A sinistra l'elenco; a destra l'azione scelta, con la frase da cui nasce. Argo cerca in Dynamics il **record** giusto (lead, contatto, account od opportunità, per nome, azienda, email o argomento): scegli quello corretto.

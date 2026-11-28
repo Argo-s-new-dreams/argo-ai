@@ -2,8 +2,11 @@
 
 Le versioni hanno il formato `AAAAMMGG.HHMM` (ora di Roma). Il manuale completo è in [docs/MANUALE.md](docs/MANUALE.md).
 
-## 20261128.1836: Taccuino Plus · coda delle azioni CRM dettate a Tacc
-Prima tappa di **Taccuino Plus**: sull'iPhone dici a **Tacc** cosa caricare nel CRM, sul computer confermi.
+## 20261128.1841: l'assistente di Taccuino Plus si chiama Peppino
+- L'assistente a voce del telefono ha un nome italiano: **Peppino** («Peppino, prendi nota!»). Cambiano i testi della coda **📋 Azioni CRM**, del manuale e del formato `argo.azioni`.
+
+## 20261128.1836: Taccuino Plus · coda delle azioni CRM dettate a Peppino
+Prima tappa di **Taccuino Plus**: sull'iPhone dici a **Peppino** cosa caricare nel CRM, sul computer confermi.
 - Nuovo pulsante **📋 Azioni CRM (n)** negli **Incontri**, quando dal telefono arrivano azioni: per ognuna Argo cerca in Dynamics il record giusto (lead, contatto, account od opportunità), mostra la frase da cui nasce, fa correggere i campi e aspetta **Conferma** o **Scarta**. Niente va in Dynamics senza conferma.
 - Azioni possibili: nuovo lead o lead aggiornato, lead squalificato, contatto aggiornato, opportunità nuova o aggiornata, opportunità chiusa come persa, nota, telefonata o attività con scadenza. Squalifiche e chiusure chiedono una conferma in più, perché non si annullano da Argo.
 - L'esito resta nell'incontro: un nuovo invio dello stesso dialogo dal telefono non rimette in coda le azioni già fatte o scartate.

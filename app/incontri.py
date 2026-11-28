@@ -484,9 +484,9 @@ class SchedaIncontri(QWidget):
         self.b_nuovo.setToolTip(tr("Crea un incontro da una registrazione o da un video (anche più file, uno per incontro): trascrizione, parlanti e voci note sul computer, poi la relazione come per l'iPhone. Puoi anche trascinare i file su questa pagina."))
         self.b_nuovo.clicked.connect(self.nuovo_da_media)
         bar.addWidget(self.b_nuovo)
-        # Taccuino Plus: compare solo quando dal telefono arrivano azioni dettate a Tacc
+        # Taccuino Plus: compare solo quando dal telefono arrivano azioni dettate a Peppino
         self.b_azioni = QPushButton(tr('📋 Azioni CRM'))
-        self.b_azioni.setToolTip(tr('Taccuino Plus: le azioni che hai dettato a Tacc sul telefono, da confermare prima che vadano in Dynamics 365 Sales'))
+        self.b_azioni.setToolTip(tr('Taccuino Plus: le azioni che hai dettato a Peppino sul telefono, da confermare prima che vadano in Dynamics 365 Sales'))
         self.b_azioni.clicked.connect(self.apri_azioni)
         self.b_azioni.setVisible(False)
         bar.addWidget(self.b_azioni)

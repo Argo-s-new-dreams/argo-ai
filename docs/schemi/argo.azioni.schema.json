@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://argosnewdreams.blog/schemi/argo.azioni.v1.json",
-  "title": "argo.azioni · azioni CRM proposte da Tacc o da un plugin, da confermare sul computer",
+  "title": "argo.azioni · azioni CRM proposte da Peppino o da un plugin, da confermare sul computer",
   "type": "object",
   "required": ["formato", "versioneFormato", "creata", "azioni"],
   "additionalProperties": false,
@@ -9,7 +9,7 @@
     "formato": {"const": "argo.azioni"},
     "versioneFormato": {"const": 1},
     "creata": {"type": "string", "description": "Data e ora ISO 8601 con fuso"},
-    "origine": {"type": "string", "description": "Chi le ha proposte: \"tacc\" (dialogo sul telefono) o il nome di un plugin"},
+    "origine": {"type": "string", "description": "Chi le ha proposte: \"peppino\" (dialogo sul telefono) o il nome di un plugin"},
     "modello": {"type": "string", "description": "Modello che ha interpretato il testo, se c'è"},
     "riferimento": {"type": ["string", "null"], "description": "Id (UUID) dell'incontro registrato di cui si è parlato, se scelto"},
     "azioni": {"type": "array", "items": {"$ref": "#/$defs/azione"}}
@@ -42,7 +42,7 @@
           "opportunita.crea", "opportunita.aggiorna", "opportunita.chiudi_persa",
           "nota.crea", "attivita.crea"
         ]},
-        "riepilogo": {"type": "string", "description": "Una frase leggibile, quella che Tacc legge ad alta voce"},
+        "riepilogo": {"type": "string", "description": "Una frase leggibile, quella che Peppino legge ad alta voce"},
         "destinatario": {"$ref": "#/$defs/destinatario"},
         "campi": {"$ref": "#/$defs/campi"},
         "frase": {"type": "string", "description": "Il pezzo di dialogo o di trascrizione da cui nasce"},

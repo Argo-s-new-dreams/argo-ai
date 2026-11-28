@@ -1,6 +1,6 @@
-"""azioni_crm.py - Taccuino Plus: coda delle azioni CRM proposte da Tacc, da confermare sul computer.
+"""azioni_crm.py - Taccuino Plus: coda delle azioni CRM proposte da Peppino, da confermare sul computer.
 
-Il telefono salva il dialogo con Tacc come incontro e accanto mette `azioni.json` (formato argo.azioni, vedi
+Il telefono salva il dialogo con Peppino come incontro e accanto mette `azioni.json` (formato argo.azioni, vedi
 docs/AZIONI-CRM.md). Qui le azioni diventano una coda: per ognuna l'utente sceglie il record giusto in Dynamics,
 corregge i campi, conferma o scarta. L'esito resta nell'incontro in `argo-azioni.json` (un nuovo invio dello
 stesso incontro non lo cancella). Nessuna azione va in Dynamics senza conferma.

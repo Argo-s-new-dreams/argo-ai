@@ -1,11 +1,11 @@
-# Azioni CRM · Tacc mette in coda, il computer conferma
+# Azioni CRM · Peppino mette in coda, il computer conferma
 
 Formato `argo.azioni`, versione 1. Schema: [schemi/argo.azioni.schema.json](schemi/argo.azioni.schema.json) (copia identica in `argo-ios/docs/schemi/`).
 
-Le azioni nascono sul telefono, da un dialogo con **Tacc** (Argo Live in modalità CRM) o, più avanti, da un plugin sul computer. **Nessuna azione arriva in Dynamics senza conferma sul computer.**
+Le azioni nascono sul telefono, da un dialogo con **Peppino** (Argo Live in modalità CRM, «Peppino, prendi nota!») o, più avanti, da un plugin sul computer. **Nessuna azione arriva in Dynamics senza conferma sul computer.**
 
 ## Viaggio
-1. Su iPhone Tacc salva il dialogo come incontro (`argo.sessione`, tipo `dettatura`) con accanto `azioni.json` (`argo.azioni`).
+1. Su iPhone Peppino salva il dialogo come incontro (`argo.sessione`, tipo `dettatura`) con accanto `azioni.json` (`argo.azioni`).
 2. Il pacchetto arriva al computer come ogni incontro: Ponte (`POST /v1/incontri`) o file `.zip`.
 3. Argo desktop mostra le azioni nella **coda** (*Incontri › 📋 Azioni CRM*): per ognuna si sceglie il record giusto, si correggono i campi, si conferma o si scarta.
 4. L'esito resta nell'incontro in `argo-azioni.json` (stato, record, link). Un nuovo invio dello stesso incontro non lo cancella.

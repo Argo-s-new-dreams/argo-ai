@@ -406,7 +406,7 @@ def crea_lead_da_campi(campi):
     corpo = _mappa(campi, CAMPI_LEAD)
     if not corpo.get("lastname"):
         corpo["lastname"] = corpo.pop("firstname", None) or campi.get("azienda") or "Contatto"
-    corpo.setdefault("subject", (campi.get("argomento") or "Contatto da Tacc")[:200])
+    corpo.setdefault("subject", (campi.get("argomento") or "Contatto da Peppino")[:200])
     if campi.get("origine") in ORIGINE_LEAD:
         corpo["leadsourcecode"] = ORIGINE_LEAD[campi["origine"]]
     _, id_lead = api("POST", "leads", corpo)
@@ -426,7 +426,7 @@ def squalifica_lead(id_lead, motivo=""):
 def crea_opportunita(cliente_tipo, cliente_id, campi):
     """Opportunità per un account o un contatto (il cliente è obbligatorio in Dynamics). Ritorna l'id."""
     corpo = _mappa(campi, CAMPI_OPPORTUNITA)
-    corpo.setdefault("name", "Opportunità da Tacc")
+    corpo.setdefault("name", "Opportunità da Peppino")
     corpo[f"customerid_{cliente_tipo}@odata.bind"] = f"/{INSIEMI[cliente_tipo]}({cliente_id})"
     _, id_opp = api("POST", "opportunities", corpo)
     if not id_opp:

@@ -1,4 +1,4 @@
-"""coda_azioni.py - finestra «📋 Azioni CRM» di Taccuino Plus: conferma sul computer delle azioni dettate a Tacc.
+"""coda_azioni.py - finestra «📋 Azioni CRM» di Taccuino Plus: conferma sul computer delle azioni dettate a Peppino.
 
 A sinistra le azioni in coda (da tutti gli incontri), a destra quella scelta: il record di Dynamics su cui farla
 (cercato per nome, azienda, email, argomento), i campi da correggere, e i pulsanti Conferma e Scarta.
@@ -55,7 +55,7 @@ class DialogoCoda(QDialog):
         self.lavoro = None
 
         lay = QVBoxLayout(self)
-        intro = QLabel(tr("Le azioni che hai dettato a Tacc sul telefono. Per ognuna scegli il record giusto in Dynamics, correggi se serve e conferma: niente va in Dynamics prima di «Conferma». Ambiente: {ambiente}.", ambiente=crm.ambiente() or "—"))
+        intro = QLabel(tr("Le azioni che hai dettato a Peppino sul telefono. Per ognuna scegli il record giusto in Dynamics, correggi se serve e conferma: niente va in Dynamics prima di «Conferma». Ambiente: {ambiente}.", ambiente=crm.ambiente() or "—"))
         intro.setWordWrap(True)
         lay.addWidget(intro)
 
@@ -135,7 +135,7 @@ class DialogoCoda(QDialog):
             w.setEnabled(not vuota)
         if vuota:
             self.l_titolo.setText(tr('<b>Nessuna azione in coda.</b>'))
-            self.l_frase.setText(tr('Le azioni arrivano dal telefono insieme ai dialoghi con Tacc, col Ponte o con «Importa pacchetto…».'))
+            self.l_frase.setText(tr('Le azioni arrivano dal telefono insieme ai dialoghi con Peppino, col Ponte o con «Importa pacchetto…».'))
             self._svuota_campi()
         else:
             self.elenco.setCurrentRow(0)
