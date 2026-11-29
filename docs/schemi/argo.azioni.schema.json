@@ -40,7 +40,7 @@
           "lead.crea", "lead.aggiorna", "lead.squalifica",
           "contatto.aggiorna",
           "opportunita.crea", "opportunita.aggiorna", "opportunita.chiudi_persa",
-          "nota.crea", "attivita.crea"
+          "nota.crea", "attivita.crea", "relazione.allega"
         ]},
         "riepilogo": {"type": "string", "description": "Una frase leggibile, quella che Peppino legge ad alta voce"},
         "destinatario": {"$ref": "#/$defs/destinatario"},

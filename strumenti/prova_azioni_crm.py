@@ -54,6 +54,20 @@ with tempfile.TemporaryDirectory() as d:
     assert [a for a in az.azioni(d) if a["id"] == elenco[2]["id"]][0]["campi"]["motivo"] == "corretto"
 for v, atteso in (("12.500", 12500), ("12500.5", 12500.5), ("1.250.000", 1250000), ("€ 30000", 30000), (7, 7)):
     assert az._numero(v) == atteso, (v, az._numero(v))
+# relazione.allega: senza relazione resta in coda con un messaggio chiaro, con la relazione diventa una nota
+crm2 = CRMFinto()
+rel_az = {"id": str(uuid.uuid4()), "tipo": "relazione.allega", "riepilogo": "Allegare la relazione", "campi": {"titolo": "Relazione incontro · Rossi"}}
+try:
+    az.esegui(rel_az, ("account", "A1"), crm2); raise SystemExit("relazione.allega senza relazione doveva fallire")
+except az.ErroreAzioni as e:
+    assert "Scrivi relazione" in str(e)
+assert az.esegui(rel_az, ("account", "A1"), crm2, relazione="# Relazione") == ("account", "A1")
+assert crm2.chiamate[-1] == ("nota", "account", "A1", "Relazione incontro · Rossi"), crm2.chiamate
+with tempfile.TemporaryDirectory() as t:
+    (Path(t) / az.FILE_AZIONI).write_text(json.dumps({"formato": "argo.azioni", "versioneFormato": 1, "riferimento": "6F1C2D7E-0B1A-4C55-9A0E-2B4D1E9F7A10", "azioni": [rel_az]}))
+    assert az.riferimento(t) == "6f1c2d7e-0b1a-4c55-9a0e-2b4d1e9f7a10"
+    assert [a["tipo"] for a in az.azioni(t)] == ["relazione.allega"]
+
 # Il messaggio del Ponte usa un campo che si chiama {testo}: tr() non deve confonderlo con il proprio argomento
 from lingua import tr
 assert tr("📱 Incontro ricevuto dall'iPhone: {testo}", testo="Peppino · dettatura").endswith("Peppino · dettatura")

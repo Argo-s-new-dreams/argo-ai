@@ -23,6 +23,7 @@ TIPI = {
     "opportunita.chiudi_persa": "Chiudi opportunità come persa",
     "nota.crea": "Nota",
     "attivita.crea": "Attività",
+    "relazione.allega": "Allega la relazione dell'incontro",
 }
 # Su quali record può andare ogni tipo (tipi di Dynamics); None = non serve un record (crea da sé)
 DESTINAZIONI = {
@@ -35,6 +36,7 @@ DESTINAZIONI = {
     "opportunita.chiudi_persa": ("opportunity",),
     "nota.crea": ("lead", "contact", "account", "opportunity"),
     "attivita.crea": ("lead", "contact", "account", "opportunity"),
+    "relazione.allega": ("lead", "contact", "account", "opportunity"),
 }
 # Campi che l'utente può correggere, per tipo (nell'ordine in cui si mostrano)
 CAMPI = {
@@ -47,6 +49,7 @@ CAMPI = {
     "opportunita.chiudi_persa": ("motivo",),
     "nota.crea": ("titolo", "testo"),
     "attivita.crea": ("tipo_attivita", "oggetto", "descrizione", "scadenza"),
+    "relazione.allega": ("titolo",),
 }
 IRREVERSIBILI = {"lead.squalifica", "opportunita.chiudi_persa"}
 STATI = ("in_coda", "eseguita", "scartata", "errore")
@@ -103,6 +106,13 @@ def azioni(cartella):
             a = dict(a, campi=e["campi"])  # correzioni fatte sul computer
         out.append(dict(a, stato=e.get("stato", "in_coda"), esito=e))
     return out
+
+
+def riferimento(cartella):
+    """Id dell'incontro registrato di cui si parlava con Peppino (campo «riferimento» di azioni.json), o None."""
+    dati = _leggi(Path(cartella) / FILE_AZIONI) or {}
+    rif = dati.get("riferimento")
+    return str(rif).lower() if rif else None
 
 
 def coda(incontri):
@@ -176,8 +186,9 @@ def _numero(v):
         raise ErroreAzioni(f"Valore non numerico: {v}") from None
 
 
-def esegui(azione, destinazione, crm):
+def esegui(azione, destinazione, crm, relazione=None):
     """Esegue l'azione in Dynamics. destinazione = (tipo, id) del record scelto, o None per lead.crea.
+    relazione = testo della relazione dell'incontro di riferimento (solo per relazione.allega).
     Ritorna (tipo, id) del record su cui si è agito."""
     tipo = azione["tipo"]
     campi = dict(azione.get("campi") or {})
@@ -205,6 +216,12 @@ def esegui(azione, destinazione, crm):
         return entita, crm.chiudi_persa(id_record, campi.get("motivo", ""), datetime.now().strftime("%Y-%m-%d"))
     if tipo == "nota.crea":
         crm.crea_nota(entita, id_record, campi.get("titolo") or azione["riepilogo"], campi.get("testo") or azione["riepilogo"])
+        return entita, id_record
+    if tipo == "relazione.allega":
+        if not relazione:
+            raise ErroreAzioni("La relazione di questo incontro non c'è ancora su questo computer: scrivila in Incontri "
+                               "(«Scrivi relazione»), poi conferma di nuovo.")
+        crm.crea_nota(entita, id_record, campi.get("titolo") or azione["riepilogo"], relazione)
         return entita, id_record
     if tipo == "attivita.crea":
         crm.crea_attivita_da_campi(entita, id_record, dict(campi, oggetto=campi.get("oggetto") or azione["riepilogo"]))

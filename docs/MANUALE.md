@@ -667,7 +667,8 @@ Con *Taccuino Plus* sull'iPhone puoi dettare a **Peppino**, anche in auto, cosa 
 2. A sinistra l'elenco; a destra l'azione scelta, con la frase da cui nasce. Argo cerca in Dynamics il **record** giusto (lead, contatto, account od opportunità, per nome, azienda, email o argomento): scegli quello corretto.
 3. Correggi i campi se serve (**Salva correzioni** li tiene per dopo), poi **✓ Conferma e invia a Dynamics**, oppure **Scarta**.
 4. Squalificare un lead e chiudere un'opportunità come persa non si annullano da Argo: Argo chiede conferma.
-5. L'esito resta nell'incontro (`argo-azioni.json`): se il telefono rimanda lo stesso dialogo, le azioni già fatte o scartate non tornano in coda. Formato e tipi di azione: [docs/AZIONI-CRM.md](AZIONI-CRM.md).
+5. Se in auto hai detto a Peppino di **allegare la relazione dell'incontro**, trovi l'azione «Allega la relazione dell'incontro»: Argo la scrive come nota sul record scelto, prendendo la relazione dell'incontro registrato. Se la relazione non è ancora stata scritta su questo computer, l'azione resta in coda: premi prima *Scrivi relazione* su quell'incontro.
+6. L'esito resta nell'incontro (`argo-azioni.json`): se il telefono rimanda lo stesso dialogo, le azioni già fatte o scartate non tornano in coda. Formato e tipi di azione: [docs/AZIONI-CRM.md](AZIONI-CRM.md).
 
 ### Clienti (Dynamics 365 Sales)
 

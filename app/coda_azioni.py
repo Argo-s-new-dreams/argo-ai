@@ -31,7 +31,7 @@ def etichetta_tipo(tipo):
             "contatto.aggiorna": tr('Aggiorna contatto'), "opportunita.crea": tr('Nuova opportunità'),
             "opportunita.aggiorna": tr('Aggiorna opportunità'),
             "opportunita.chiudi_persa": tr('Chiudi opportunità come persa'), "nota.crea": tr('Nota'),
-            "attivita.crea": tr('Attività')}
+            "attivita.crea": tr('Attività'), "relazione.allega": tr('Allega la relazione dell\'incontro')}
     return nomi.get(tipo, tipo)
 
 
@@ -240,6 +240,17 @@ class DialogoCoda(QDialog):
         az.segna(cartella, a["id"], "scartata", campi=self._campi_correnti())
         self._togli_corrente(tr('Azione scartata.'))
 
+    @staticmethod
+    def _relazione(cartella):
+        """Testo della relazione dell'incontro di cui si parlava con Peppino, se è già stata scritta qui."""
+        import ponte
+        import relazione_incontro as rel
+        rif = az.riferimento(cartella)
+        if not rif:
+            return None
+        f = ponte.INCONTRI / rif / rel.FILE_TESTO
+        return rel.senza_immagini(f.read_text(encoding="utf-8")) if f.exists() else None
+
     def conferma(self):
         cartella, _s, a = self._corrente()
         if not a or self.lavoro:
@@ -252,9 +263,10 @@ class DialogoCoda(QDialog):
                 self, tr('Confermi?'), tr('«{riepilogo}» non si annulla da Argo. Procedo?', riepilogo=a["riepilogo"])) != QMessageBox.Yes:
             return
         azione = dict(a, campi=self._campi_correnti())
+        relazione = self._relazione(cartella) if a["tipo"] == "relazione.allega" else None
 
         def fn(_lav):
-            return az.esegui(azione, destinazione, crm)
+            return az.esegui(azione, destinazione, crm, relazione=relazione)
 
         self.b_conferma.setEnabled(False)
         self.l_stato.setText(tr('Invio a Dynamics…'))

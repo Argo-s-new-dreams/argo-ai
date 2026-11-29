@@ -23,6 +23,7 @@ Le azioni nascono sul telefono, da un dialogo con **Peppino** (Argo Live in moda
 | `opportunita.chiudi_persa` | opportunità | motivo | azione `LoseOpportunity` (chiusura con `OpportunityClose`, stato 4 Canceled) |
 | `nota.crea` | lead, contatto, account o opportunità | titolo, testo | `POST annotations` |
 | `attivita.crea` | lead, contatto, account o opportunità | tipo_attivita (telefonata o task), oggetto, descrizione, scadenza | `POST phonecalls` o `POST tasks` con `scheduledend` |
+| `relazione.allega` | lead, contatto, account o opportunità | titolo | `POST annotations` con il testo di `relazione-argo.md` dell'incontro indicato in `riferimento` (va scritta prima sul computer, con «Scrivi relazione») |
 
 Riferimenti Microsoft: [Lead](https://learn.microsoft.com/dynamics365/developer/reference/entities/lead) (stato Disqualified e cambio di stato con `PATCH`), [Opportunity](https://learn.microsoft.com/dynamics365/developer/reference/entities/opportunity), [Opportunity Close](https://learn.microsoft.com/dynamics365/developer/reference/entities/opportunityclose) e `LoseOpportunity`.
 

@@ -2,6 +2,9 @@
 
 Le versioni hanno il formato `AAAAMMGG.HHMM` (ora di Roma). Il manuale completo è in [docs/MANUALE.md](docs/MANUALE.md).
 
+## 20261129.1430: Peppino allega la relazione dell'incontro
+- Nuova azione in **📋 Azioni CRM**: **Allega la relazione dell'incontro**. Quando in auto dici a Peppino di allegarla, alla conferma Argo scrive la relazione di quell'incontro come nota sul record di Dynamics che scegli. Se la relazione non è ancora pronta su questo computer, l'azione resta in coda con l'indicazione di scriverla prima.
+
 ## 20261129.1100: niente più errore quando arriva un incontro dall'iPhone
 - Corretto l'errore «tr() got multiple values for argument 'testo'» che compariva quando il Ponte riceveva un incontro dall'iPhone (e cercando in Dynamics un cliente che non c'è): l'incontro arrivava, ma Argo mostrava la finestra d'errore.
 
