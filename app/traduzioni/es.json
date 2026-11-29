@@ -1120,5 +1120,6 @@
  "Si è aperto il browser: accedi e accetta il permesso per Business Central (hai 5 minuti)…": "Se ha abierto el navegador: inicia sesión y acepta el permiso para Business Central (tienes 5 minutos)…",
  "Business Central": "Business Central",
  "Inserisci Client ID e Tenant ID (Microsoft 365) e l'ambiente di Business Central.": "Introduce Client ID y Tenant ID (Microsoft 365) y el entorno de Business Central.",
- "✅ Collegato a Business Central · {societa}": "✅ Conectado a Business Central · {societa}"
+ "✅ Collegato a Business Central · {societa}": "✅ Conectado a Business Central · {societa}",
+ "Microsoft 365, Dynamics 365 Sales, Business Central e ricerca web: tutti facoltativi": "Microsoft 365, Dynamics 365 Sales, Business Central y búsqueda web: todos opcionales"
 }

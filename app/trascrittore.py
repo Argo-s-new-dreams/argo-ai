@@ -13,7 +13,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-VERSIONE = "20261129.1650"
+VERSIONE = "20261129.1710"
 import diagnostica  # noqa: E402  per primo: così finiscono nel registro anche gli errori negli import qui sotto
 if __name__ == "__main__":
     diagnostica.inizia(VERSIONE)
@@ -1502,27 +1502,27 @@ class Finestra(QMainWindow):
         f7.addRow("", n7)
         lay.addWidget(g7)
 
-        g9 = QGroupBox(tr('Business Central (facoltativo) · ordini dettati a Peppino'))
-        f9 = QFormLayout(g9)
+        g_bc = QGroupBox(tr('Business Central (facoltativo) · ordini dettati a Peppino'))
+        f_bc = QFormLayout(g_bc)
         self.e_bc_ambiente = QLineEdit(imp.get("bc_ambiente", ""))
         self.e_bc_ambiente.setPlaceholderText("production")
-        f9.addRow(tr('Ambiente:'), self.e_bc_ambiente)
+        f_bc.addRow(tr('Ambiente:'), self.e_bc_ambiente)
         self.e_bc_societa = QLineEdit(imp.get("bc_societa", ""))
         self.e_bc_societa.setPlaceholderText(tr("nome della società (vuoto se è una sola)"))
-        f9.addRow(tr('Società:'), self.e_bc_societa)
-        r9 = QHBoxLayout()
+        f_bc.addRow(tr('Società:'), self.e_bc_societa)
+        r_bc = QHBoxLayout()
         self.b_bc = QPushButton(tr('Collega'))
         self.b_bc.clicked.connect(self.collega_bc)
         self.l_bc = QLabel(tr('Usa Client ID e Tenant ID di Microsoft 365 qui sopra.'))
         self.l_bc.setWordWrap(True)
-        r9.addWidget(self.b_bc)
-        r9.addWidget(self.l_bc, 1)
-        f9.addRow("", r9)
-        n9 = QLabel(tr("Nell'app Entra di Argo serve in più il permesso delegato «Dynamics 365 Business Central · Financials.ReadWrite.All» (poi «Grant admin consent»). Argo crea in Business Central solo gli ordini che confermi nella coda di Peppino, aperti e non registrati."))
-        n9.setWordWrap(True)
-        n9.setProperty("ruolo", "tenue")
-        f9.addRow("", n9)
-        lay.addWidget(g9)
+        r_bc.addWidget(self.b_bc)
+        r_bc.addWidget(self.l_bc, 1)
+        f_bc.addRow("", r_bc)
+        n_bc = QLabel(tr("Nell'app Entra di Argo serve in più il permesso delegato «Dynamics 365 Business Central · Financials.ReadWrite.All» (poi «Grant admin consent»). Argo crea in Business Central solo gli ordini che confermi nella coda di Peppino, aperti e non registrati."))
+        n_bc.setWordWrap(True)
+        n_bc.setProperty("ruolo", "tenue")
+        f_bc.addRow("", n_bc)
+        lay.addWidget(g_bc)
 
         g8 = QGroupBox(tr('Ricerca web (facoltativa) · scheda pubblica dei clienti'))
         f8 = QFormLayout(g8)
@@ -1661,8 +1661,8 @@ class Finestra(QMainWindow):
              [("ollama", self.pannello_ollama), ("cloud", self.pannello_cloud)]),
             (tr("📝  Relazioni"), tr("Template delle relazioni: sezioni, lunghezza, come le vuoi"),
              [("relazioni", g_rel)]),
-            (tr("🔗  Collegamenti"), tr("Microsoft 365, Dynamics 365 Sales e ricerca web: tutti facoltativi"),
-             [("m365", g6), ("dynamics", g7), ("web", g8)]),
+            (tr("🔗  Collegamenti"), tr("Microsoft 365, Dynamics 365 Sales, Business Central e ricerca web: tutti facoltativi"),
+             [("m365", g6), ("dynamics", g7), ("business_central", g_bc), ("web", g8)]),
             (tr("⚙️  Aspetto e aggiornamenti"), tr("Tema chiaro o scuro, lingua, canale e aggiornamenti di Argo"),
              [("aspetto", g5), ("aggiornamenti", g4), ("disinstalla", g9)]),
             (tr("💾  Backup e più computer"),

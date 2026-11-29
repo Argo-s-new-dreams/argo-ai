@@ -2,6 +2,9 @@
 
 Le versioni hanno il formato `AAAAMMGG.HHMM` (ora di Roma). Il manuale completo è in [docs/MANUALE.md](docs/MANUALE.md).
 
+## 20261129.1710: la sezione Business Central si vede
+- Corretto: la sezione **Business Central** delle Impostazioni non compariva. Ora è in **Impostazioni › 🔗 Collegamenti**, sotto Dynamics 365 Sales.
+
 ## 20261129.1650: Peppino mette in coda appuntamenti, mail, contatti e ordini
 - La coda **📋 Azioni CRM** non è più solo Dynamics. Arrivano da Peppino anche gli **appuntamenti in Outlook**, le **bozze di mail**, i **nuovi contatti** (con o senza account), i **nuovi account** e gli **ordini di vendita in Business Central**, oltre a note, promemoria e attività che c'erano già.
 - **Appuntamenti**: se hanno dei partecipanti, Outlook manda loro l'invito, e Argo chiede conferma prima di crearli. Serve il permesso «Calendars.ReadWrite»: la prima volta ricollega Microsoft 365 nelle Impostazioni.
