@@ -659,21 +659,27 @@ Quando un discorso è diviso in più incontri (due giorni di fiera con lo stesso
 2. Su un incontro con la relazione premi **☁️ Invia a Dynamics…**: per ogni contatto Argo propone dove registrarlo (contatto o lead già presenti, oppure nuovo lead); cambia la scelta se serve, correggi i dati, scegli cosa allegare.
 3. **Invia a Dynamics**: alla fine compaiono i link ai record; nella tabella la colonna **CRM** mostra ☁️.
 
-**Azioni CRM dettate a Peppino (Taccuino Plus)**
+**Azioni di Peppino (Taccuino Plus)**
 
-Con *Taccuino Plus* sull'iPhone puoi dettare a **Peppino**, anche in auto, cosa caricare nel CRM: un lead nuovo, un richiamo fra due mesi, un'opportunità persa. Il telefono non scrive niente in Dynamics: le azioni arrivano qui insieme al dialogo, col Ponte o con *Importa pacchetto…*.
+Con *Taccuino Plus* sull'iPhone puoi dettare a **Peppino**, anche in auto, cosa fare nel CRM, nel calendario e nell'ERP: un lead nuovo, un richiamo fra due mesi, un appuntamento, una mail da preparare, un ordine. Il telefono non scrive niente: le azioni arrivano qui insieme al dialogo, col Ponte o con *Importa pacchetto…*, e partono solo quando confermi.
 
-1. In alto compare **📋 Azioni CRM (n)**, con il numero delle azioni in coda.
-2. A sinistra l'elenco; a destra l'azione scelta, con la frase da cui nasce. Argo cerca in Dynamics il **record** giusto (lead, contatto, account od opportunità, per nome, azienda, email o argomento): scegli quello corretto.
-3. Correggi i campi se serve (**Salva correzioni** li tiene per dopo), poi **✓ Conferma ed esegui**, oppure **Scarta**.
-4. Squalificare un lead e chiudere un'opportunità come persa non si annullano da Argo: Argo chiede conferma.
-5. Se in auto hai detto a Peppino di **allegare la relazione dell'incontro**, trovi l'azione «Allega la relazione dell'incontro»: Argo la scrive come nota sul record scelto, prendendo la relazione dell'incontro registrato. Se la relazione non è ancora stata scritta su questo computer, l'azione resta in coda: premi prima *Scrivi relazione* su quell'incontro.
-6. Oltre a Dynamics, dalla stessa coda:
-   - **📅 Appuntamento in Outlook**: oggetto, inizio, durata, luogo, partecipanti. Con dei partecipanti Outlook manda loro l'invito: Argo te lo chiede prima. Serve il permesso «Calendars.ReadWrite»: la prima volta ricollega Microsoft 365 in Impostazioni.
-   - **✉️ Bozza di mail in Outlook**: resta tra le bozze, non parte mai da sola.
-   - **🧾 Ordine di vendita in Business Central**: scegli il cliente in Business Central, controlla le righe («quantità | articolo | prezzo», separate da «;»; l'articolo per codice o nome). L'ordine nasce aperto, non registrato. Si collega in *Impostazioni › Business Central* (ambiente e società).
-   - **👤 Nuovo contatto** (con o senza account) e **🏢 Nuovo account** in Dynamics; i promemoria sono attività con scadenza sul cliente.
-7. L'esito resta nell'incontro (`argo-azioni.json`): se il telefono rimanda lo stesso dialogo, le azioni già fatte o scartate non tornano in coda. Formato e tipi di azione: [docs/AZIONI-CRM.md](AZIONI-CRM.md).
+1. Negli Incontri compare **📋 Azioni di Peppino (n)**, con il numero delle azioni in coda.
+2. In alto vedi i **collegamenti**: 🤝 Dynamics 365 Sales (CRM), 📅 Outlook (calendario e posta), 🧾 Business Central (ERP), con quante azioni ha ognuno e se è collegato. Se uno manca, «da collegare» porta alla sezione giusta delle Impostazioni.
+3. A sinistra le azioni sono **divise per sistema**; con **Mostra** vedi un sistema solo. A destra, per l'azione scelta, tre passi:
+   - **1 · Cosa hai detto**: la frase da cui nasce e l'incontro di provenienza.
+   - **2 · Dove va**: il record giusto in Dynamics (lead, contatto, account od opportunità) o il cliente in Business Central, cercati da Argo; per Outlook, il calendario o le bozze.
+   - **3 · Dati da controllare**: i campi, da correggere se serve (**Salva correzioni** li tiene per dopo).
+4. **✓ Conferma ed esegui in …** fa l'azione nel sistema indicato; **Scarta** la toglie dalla coda.
+5. Cosa chiede una conferma in più:
+   - squalificare un lead e chiudere un'opportunità come persa, perché da Argo non si annullano;
+   - gli appuntamenti con partecipanti, perché Outlook manda loro l'invito.
+6. Cosa c'è da sapere sui singoli tipi:
+   - **Ordini**: nascono aperti, non registrati. Le righe sono «quantità | articolo | prezzo», separate da «;», con l'articolo per codice o per nome.
+   - **Bozze di mail**: non partono mai da sole.
+   - **Promemoria**: diventano attività con scadenza sul cliente in Dynamics.
+   - **Allega la relazione dell'incontro**: Argo prende la relazione dell'incontro registrato. Se non è ancora stata scritta su questo computer, l'azione resta in coda finché non premi *Scrivi relazione* su quell'incontro.
+7. Per collegare i sistemi: *Impostazioni › 🔗 Collegamenti*, cioè Microsoft 365 (che serve anche per Outlook; la prima volta ricollega l'account per il permesso sul calendario), Dynamics 365 Sales e Business Central (ambiente e società).
+8. L'esito resta nell'incontro (`argo-azioni.json`): se il telefono rimanda lo stesso dialogo, le azioni già fatte o scartate non tornano in coda. Formato e tipi di azione: [docs/AZIONI-CRM.md](AZIONI-CRM.md).
 
 ### Clienti (Dynamics 365 Sales)
 

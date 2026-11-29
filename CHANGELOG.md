@@ -2,6 +2,16 @@
 
 Le versioni hanno il formato `AAAAMMGG.HHMM` (ora di Roma). Il manuale completo è in [docs/MANUALE.md](docs/MANUALE.md).
 
+## 20261129.1800: «Azioni di Peppino», più chiara e per tutti i sistemi
+- Il pulsante negli Incontri ora si chiama **📋 Azioni di Peppino (n)**: la coda non riguarda più solo il CRM, ma anche il calendario, la posta e l'ERP.
+- La finestra è stata riorganizzata:
+  - **in alto, i collegamenti**: Dynamics 365 Sales, Outlook e Business Central, ognuno con quante azioni ha e se è collegato; «da collegare» porta dritto alla sezione delle Impostazioni;
+  - **a sinistra, le azioni divise per sistema**, con il filtro **Mostra**;
+  - **a destra, tre passi**: *Cosa hai detto*, *Dove va*, *Dati da controllare*.
+- Il pulsante dice dove va l'azione, per esempio **✓ Conferma ed esegui in Outlook**, e resta spento finché quel sistema non è collegato.
+- La finestra si apre anche senza Dynamics collegato: le azioni per Outlook e Business Central si possono confermare lo stesso.
+- Un sistema nuovo, come un altro CRM o un altro ERP, si aggiunge alla coda come gruppo a sé.
+
 ## 20261129.1710: la sezione Business Central si vede
 - Corretto: la sezione **Business Central** delle Impostazioni non compariva. Ora è in **Impostazioni › 🔗 Collegamenti**, sotto Dynamics 365 Sales.
 

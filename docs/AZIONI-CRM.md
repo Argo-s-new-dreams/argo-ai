@@ -7,7 +7,7 @@ Le azioni nascono sul telefono, da un dialogo con **Peppino** (Argo Live in moda
 ## Viaggio
 1. Su iPhone Peppino salva il dialogo come incontro (`argo.sessione`, tipo `dettatura`) con accanto `azioni.json` (`argo.azioni`).
 2. Il pacchetto arriva al computer come ogni incontro: Ponte (`POST /v1/incontri`) o file `.zip`.
-3. Argo desktop mostra le azioni nella **coda** (*Incontri › 📋 Azioni CRM*): per ognuna si sceglie il record giusto, si correggono i campi, si conferma o si scarta.
+3. Argo desktop mostra le azioni nella **coda** (*Incontri › 📋 Azioni di Peppino*, divisa per sistema: Dynamics, Outlook, Business Central): per ognuna si sceglie il record giusto, si correggono i campi, si conferma o si scarta.
 4. L'esito resta nell'incontro in `argo-azioni.json` (stato, record, link). Un nuovo invio dello stesso incontro non lo cancella.
 
 ## Tipi di azione

@@ -31,8 +31,19 @@ TIPI = {
     "email.bozza": "Bozza di mail in Outlook",
     "ordine.crea": "Ordine di vendita in Business Central",
 }
-# Dove finisce ogni tipo (per l'interfaccia e per sapere quale collegamento serve)
+# Dove finisce ogni tipo (per l'interfaccia e per sapere quale collegamento serve). Un sistema nuovo (un altro CRM,
+# un altro ERP) si aggiunge qui e in SISTEMI: la coda lo mostra come gruppo a sé, con il suo stato di collegamento.
 SISTEMA = {"appuntamento.crea": "outlook", "email.bozza": "outlook", "ordine.crea": "business_central"}
+SISTEMI = {  # nell'ordine in cui si mostrano; «sezione» = chiave della sezione in Impostazioni
+    "dynamics": {"nome": "Dynamics 365 Sales", "ruolo": "CRM", "icona": "🤝", "sezione": "dynamics"},
+    "outlook": {"nome": "Outlook", "ruolo": "calendario e posta", "icona": "📅", "sezione": "m365"},
+    "business_central": {"nome": "Business Central", "ruolo": "ERP", "icona": "🧾", "sezione": "business_central"},
+}
+
+
+def sistema(tipo):
+    """Chiave di SISTEMI in cui va un tipo di azione (Dynamics se non indicato)."""
+    return SISTEMA.get(tipo, "dynamics")
 # Su quali record può andare ogni tipo (tipi di Dynamics); None = non serve un record (crea da sé)
 DESTINAZIONI = {
     "lead.crea": None,

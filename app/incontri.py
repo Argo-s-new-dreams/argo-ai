@@ -485,8 +485,8 @@ class SchedaIncontri(QWidget):
         self.b_nuovo.clicked.connect(self.nuovo_da_media)
         bar.addWidget(self.b_nuovo)
         # Taccuino Plus: compare solo quando dal telefono arrivano azioni dettate a Peppino
-        self.b_azioni = QPushButton(tr('📋 Azioni CRM'))
-        self.b_azioni.setToolTip(tr('Taccuino Plus: le azioni che hai dettato a Peppino sul telefono, da confermare prima che vadano in Dynamics 365 Sales'))
+        self.b_azioni = QPushButton(tr('📋 Azioni di Peppino'))
+        self.b_azioni.setToolTip(tr('Taccuino Plus: le azioni che hai dettato a Peppino sul telefono (CRM, calendario e posta, ERP), da confermare qui prima che partano'))
         self.b_azioni.clicked.connect(self.apri_azioni)
         self.b_azioni.setVisible(False)
         bar.addWidget(self.b_azioni)
@@ -877,12 +877,9 @@ class SchedaIncontri(QWidget):
     def _aggiorna_azioni(self, tutti):
         n = azioni_crm.quante_in_coda(tutti)
         self.b_azioni.setVisible(n > 0 or any((c / azioni_crm.FILE_AZIONI).exists() for c, _d in tutti))
-        self.b_azioni.setText(tr('📋 Azioni CRM ({n})', n=n) if n else tr('📋 Azioni CRM'))
+        self.b_azioni.setText(tr('📋 Azioni di Peppino ({n})', n=n) if n else tr('📋 Azioni di Peppino'))
 
     def apri_azioni(self):
-        if not crm.configurato():
-            QMessageBox.information(self, tr('Dynamics 365'), tr("Prima collega Dynamics in Impostazioni › Dynamics 365 Sales (indirizzo dell'ambiente e accesso)."))
-            return
         coda_azioni.DialogoCoda(pt.elenco_incontri(), self).exec()
         self.aggiorna()
 

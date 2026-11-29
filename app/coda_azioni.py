@@ -1,15 +1,18 @@
-"""coda_azioni.py - finestra «📋 Azioni CRM» di Taccuino Plus: conferma sul computer delle azioni dettate a Peppino.
+"""coda_azioni.py - finestra «📋 Azioni di Peppino» di Taccuino Plus: conferma sul computer delle azioni dettate al telefono.
 
-A sinistra le azioni in coda (da tutti gli incontri), a destra quella scelta: il record di Dynamics su cui farla
-(cercato per nome, azienda, email, argomento), i campi da correggere, e i pulsanti Conferma e Scarta.
-La logica sta in azioni_crm.py; qui solo l'interfaccia. Nessuna azione parte senza «Conferma».
+Le azioni vanno in più sistemi: Dynamics 365 Sales (CRM), Outlook (calendario e posta), Business Central (ERP), e in
+futuro altri (azioni_crm.SISTEMI). La finestra le raggruppa per sistema e per ognuna mostra tre passi:
+1) cosa hai detto e da quale incontro, 2) dove va (il record giusto, o il calendario, o le bozze), 3) i dati da
+controllare; poi Conferma ed esegui, Salva correzioni o Scarta. In alto lo stato dei collegamenti, con il link alla
+sezione delle Impostazioni se ne manca uno. La logica sta in azioni_crm.py; qui solo l'interfaccia.
+Nessuna azione parte senza «Conferma».
 """
 from lingua import tr
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox,
-    QPushButton, QSplitter, QVBoxLayout, QWidget,
+    QComboBox, QDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSplitter,
+    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 import argo_attrezzi as attrezzi
@@ -55,35 +58,104 @@ def etichetta_campo(campo):
     return nomi.get(campo, campo)
 
 
+def nome_sistema(chiave):
+    s = az.SISTEMI[chiave]
+    return f"{s['icona']} {s['nome']} · {tr(s['ruolo'])}"
+
+
+def collegato(chiave):
+    """Vero se il sistema è configurato su questo computer (l'accesso vero si verifica alla conferma)."""
+    try:
+        if chiave == "dynamics":
+            return crm.configurato()
+        if chiave == "outlook":
+            import m365
+            return m365.configurato() and bool(m365.account())
+        if chiave == "business_central":
+            import business_central as bc
+            return bc.configurato()
+    except Exception:
+        return False
+    return False
+
+
+def dove(azione):
+    """Il passo «dove va» per le azioni che non scelgono un record."""
+    tipo = azione["tipo"]
+    if tipo == "appuntamento.crea":
+        return tr('Nel tuo calendario di Outlook.')
+    if tipo == "email.bozza":
+        return tr('Tra le bozze di Outlook: non parte da sola.')
+    if tipo in ("lead.crea", "account.crea"):
+        return tr('Un record nuovo in Dynamics.')
+    return ""
+
+
 class DialogoCoda(QDialog):
     def __init__(self, incontri, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(tr('Azioni CRM · Taccuino Plus'))
-        self.resize(980, 640)
+        self.setWindowTitle(tr('Azioni di Peppino · da confermare'))
+        self.resize(1080, 700)
         self.voci = az.coda(incontri)
         self.candidati = {}  # id azione → [(tipo, id, descrizione)]
         self.lavoro = None
+        self.indice = -1
+        self.stato_sistemi = {k: collegato(k) for k in az.SISTEMI}
 
         lay = QVBoxLayout(self)
-        intro = QLabel(tr("Le azioni che hai dettato a Peppino sul telefono. Per ognuna scegli il record giusto (Dynamics o Business Central), correggi se serve e conferma: niente parte prima di «Conferma». Dynamics: {ambiente}.", ambiente=crm.ambiente() or "—"))
+        intro = QLabel(tr("Le azioni che hai dettato a Peppino sul telefono, divise per dove vanno. Per ognuna controlla dove va e i dati, poi «Conferma ed esegui»: prima di allora non parte niente."))
         intro.setWordWrap(True)
         lay.addWidget(intro)
 
-        divisore = QSplitter(Qt.Horizontal)
-        self.elenco = QListWidget()
-        self.elenco.currentRowChanged.connect(self._mostra)
-        divisore.addWidget(self.elenco)
+        # Collegamenti: uno per sistema, con il link alle Impostazioni se manca
+        self.l_collegamenti = QLabel("")
+        self.l_collegamenti.setWordWrap(True)
+        self.l_collegamenti.setTextFormat(Qt.RichText)
+        self.l_collegamenti.linkActivated.connect(self._vai_a_impostazioni)
+        lay.addWidget(self.l_collegamenti)
 
-        destra = QWidget()
+        riga_filtro = QHBoxLayout()
+        riga_filtro.addWidget(QLabel(tr('Mostra:')))
+        self.c_filtro = QComboBox()
+        self.c_filtro.addItem(tr('Tutte le azioni'), None)
+        for chiave in az.SISTEMI:
+            self.c_filtro.addItem(nome_sistema(chiave), chiave)
+        self.c_filtro.currentIndexChanged.connect(lambda _i: self._riempi())
+        riga_filtro.addWidget(self.c_filtro)
+        riga_filtro.addStretch()
+        lay.addLayout(riga_filtro)
+
+        divisore = QSplitter(Qt.Horizontal)
+        self.albero = QTreeWidget()
+        self.albero.setHeaderHidden(True)
+        self.albero.setRootIsDecorated(False)
+        self.albero.setIndentation(12)
+        self.albero.currentItemChanged.connect(lambda nuovo, _v: self._scelta(nuovo))
+        divisore.addWidget(self.albero)
+
+        destra = QFrame()
+        destra.setProperty("ruolo", "scheda")
         dl = QVBoxLayout(destra)
+        dl.setContentsMargins(16, 14, 16, 14)
         self.l_titolo = QLabel("")
         self.l_titolo.setWordWrap(True)
         self.l_titolo.setTextFormat(Qt.RichText)
         dl.addWidget(self.l_titolo)
+
+        self.t_cosa = QLabel(tr('1 · COSA HAI DETTO'))
+        self.t_cosa.setProperty("ruolo", "sezione")
+        dl.addWidget(self.t_cosa)
         self.l_frase = QLabel("")
         self.l_frase.setWordWrap(True)
-        self.l_frase.setProperty("ruolo", "tenue")
         dl.addWidget(self.l_frase)
+        self.l_origine = QLabel("")
+        self.l_origine.setWordWrap(True)
+        self.l_origine.setProperty("ruolo", "tenue")
+        dl.addWidget(self.l_origine)
+
+        self.t_dove = QLabel(tr('2 · DOVE VA'))
+        self.t_dove.setProperty("ruolo", "sezione")
+        dl.addWidget(self.t_dove)
         self.riga_record = QWidget()
         rr = QHBoxLayout(self.riga_record)
         rr.setContentsMargins(0, 0, 0, 0)
@@ -95,11 +167,20 @@ class DialogoCoda(QDialog):
         self.b_cerca.clicked.connect(lambda: self._cerca(forza=True))
         rr.addWidget(self.b_cerca)
         dl.addWidget(self.riga_record)
+        self.l_dove = QLabel("")
+        self.l_dove.setWordWrap(True)
+        dl.addWidget(self.l_dove)
+
+        self.t_dati = QLabel(tr('3 · DATI DA CONTROLLARE'))
+        self.t_dati.setProperty("ruolo", "sezione")
+        dl.addWidget(self.t_dati)
         self.forma = QFormLayout()
         dl.addLayout(self.forma)
         self.campi = {}
         self.l_avviso = QLabel("")
         self.l_avviso.setWordWrap(True)
+        self.l_avviso.setTextFormat(Qt.RichText)
+        self.l_avviso.linkActivated.connect(self._vai_a_impostazioni)
         dl.addWidget(self.l_avviso)
         dl.addStretch()
         pulsanti = QHBoxLayout()
@@ -116,7 +197,7 @@ class DialogoCoda(QDialog):
         pulsanti.addWidget(self.b_scarta)
         dl.addLayout(pulsanti)
         divisore.addWidget(destra)
-        divisore.setSizes([360, 620])
+        divisore.setSizes([380, 700])
         lay.addWidget(divisore, 1)
 
         self.l_stato = QLabel("")
@@ -129,53 +210,113 @@ class DialogoCoda(QDialog):
         b_chiudi.clicked.connect(self.accept)
         riga.addWidget(b_chiudi)
         lay.addLayout(riga)
+        self._mostra_collegamenti()
         self._riempi()
 
-    # -- elenco
-    def _riempi(self):
-        self.elenco.clear()
-        for cartella, sessione, a in self.voci:
-            testo = f"{ICONE.get(a['tipo'], '•')} {a['riepilogo']}"
-            if a["stato"] == "errore":
-                testo = "⚠️ " + testo
-            voce = QListWidgetItem(testo)
-            voce.setToolTip(tr('Dall\'incontro «{titolo}»', titolo=sessione.get("titolo", "")))
-            self.elenco.addItem(voce)
-        vuota = not self.voci
-        for w in (self.b_conferma, self.b_salva, self.b_scarta, self.riga_record):
+    # -- collegamenti
+    def _mostra_collegamenti(self):
+        parti = []
+        for chiave, s in az.SISTEMI.items():
+            n = sum(1 for _c, _s, a in self.voci if az.sistema(a["tipo"]) == chiave)
+            if self.stato_sistemi[chiave]:
+                stato = tr('✅ collegato')
+            else:
+                stato = tr("⚠️ <a href='{sezione}'>da collegare</a>", sezione=s["sezione"])
+            parti.append(f"{s['icona']} <b>{s['nome']}</b> ({n}) {stato}")
+        self.l_collegamenti.setText(" &nbsp;·&nbsp; ".join(parti))
+
+    def _vai_a_impostazioni(self, sezione):
+        finestra = self.parent().window() if self.parent() else None
+        if finestra and hasattr(finestra, "vai_a_impostazioni"):
+            self.accept()
+            finestra.vai_a_impostazioni(sezione)
+
+    # -- elenco raggruppato per sistema
+    def _riempi(self, scegli=None):
+        self.albero.blockSignals(True)
+        self.albero.clear()
+        filtro = self.c_filtro.currentData()
+        primo = scelto = None
+        for chiave in az.SISTEMI:
+            if filtro and chiave != filtro:
+                continue
+            indici = [i for i, (_c, _s, a) in enumerate(self.voci) if az.sistema(a["tipo"]) == chiave]
+            if not indici:
+                continue
+            gruppo = QTreeWidgetItem([f"{nome_sistema(chiave)} ({len(indici)})"])
+            gruppo.setFlags(Qt.ItemIsEnabled)
+            carattere = gruppo.font(0)
+            carattere.setBold(True)
+            gruppo.setFont(0, carattere)
+            self.albero.addTopLevelItem(gruppo)
+            for i in indici:
+                _c, sessione, a = self.voci[i]
+                testo = f"{ICONE.get(a['tipo'], '•')} {a['riepilogo']}"
+                if a["stato"] == "errore":
+                    testo = "⚠️ " + testo
+                voce = QTreeWidgetItem([testo])
+                voce.setData(0, Qt.UserRole, i)
+                voce.setToolTip(0, tr('{tipo} · dall\'incontro «{titolo}»', tipo=etichetta_tipo(a["tipo"]),
+                                      titolo=sessione.get("titolo", "")))
+                gruppo.addChild(voce)
+                primo = primo or voce
+                if i == scegli:
+                    scelto = voce
+            gruppo.setExpanded(True)
+        self.albero.blockSignals(False)
+        vuota = primo is None
+        for w in (self.b_conferma, self.b_salva, self.b_scarta):
             w.setEnabled(not vuota)
         if vuota:
-            self.l_titolo.setText(tr('<b>Nessuna azione in coda.</b>'))
+            self.indice = -1
+            self._nascondi_passi(True)
+            self.l_titolo.setText(tr('<b>Nessuna azione in coda.</b>') if not self.voci else tr('<b>Nessuna azione per questo sistema.</b>'))
             self.l_frase.setText(tr('Le azioni arrivano dal telefono insieme ai dialoghi con Peppino, col Ponte o con «Importa pacchetto…».'))
             self._svuota_campi()
         else:
-            self.elenco.setCurrentRow(0)
+            self.albero.setCurrentItem(scelto or primo)
+            self._scelta(scelto or primo)
+
+    def _nascondi_passi(self, nascondi):
+        for w in (self.t_cosa, self.l_origine, self.t_dove, self.riga_record, self.l_dove, self.t_dati, self.l_avviso):
+            w.setVisible(not nascondi)
 
     def _corrente(self):
-        r = self.elenco.currentRow()
-        return self.voci[r] if 0 <= r < len(self.voci) else (None, None, None)
+        return self.voci[self.indice] if 0 <= self.indice < len(self.voci) else (None, None, None)
 
     def _svuota_campi(self):
         while self.forma.rowCount():
             self.forma.removeRow(0)
         self.campi = {}
 
-    def _mostra(self, _riga=None):
+    def _scelta(self, voce):
+        i = voce.data(0, Qt.UserRole) if voce else None
+        if i is None:
+            return
+        self.indice = i
+        self._mostra()
+
+    def _mostra(self):
         _cartella, sessione, a = self._corrente()
         self._svuota_campi()
         if not a:
             return
-        self.l_titolo.setText(f"<b>{etichetta_tipo(a['tipo'])}</b> · {a['riepilogo']}")
-        dettagli = []
-        if a.get("frase"):
-            dettagli.append(tr('Detto: «{frase}»', frase=a["frase"]))
-        dettagli.append(tr('Incontro: {titolo}', titolo=sessione.get("titolo", "")))
-        self.l_frase.setText("\n".join(dettagli))
+        self._nascondi_passi(False)
+        chiave = az.sistema(a["tipo"])
+        self.l_titolo.setText(f"<span style='font-size:17px'><b>{ICONE.get(a['tipo'], '•')} {etichetta_tipo(a['tipo'])}</b></span>"
+                              f"<br>{a['riepilogo']}")
+        self.l_frase.setText(f"«{a['frase']}»" if a.get("frase") else tr('(nessuna frase registrata)'))
+        self.l_origine.setText(tr('Dall\'incontro «{titolo}» · va in {sistema}', titolo=sessione.get("titolo", ""),
+                                  sistema=az.SISTEMI[chiave]["nome"]))
         for campo in az.CAMPI[a["tipo"]]:
             e = QLineEdit(str(a["campi"].get(campo, "")))
             self.campi[campo] = e
             self.forma.addRow(etichetta_campo(campo) + ":", e)
+        self.t_dati.setVisible(bool(self.campi))
         avvisi = []
+        if not self.stato_sistemi[chiave]:
+            avvisi.append(tr("⚠️ {nome} non è collegato su questo computer: <a href='{sezione}'>collegalo nelle Impostazioni</a>, poi riapri questa finestra.",
+                             nome=az.SISTEMI[chiave]["nome"], sezione=az.SISTEMI[chiave]["sezione"]))
         if a["tipo"] in az.IRREVERSIBILI:
             avvisi.append(tr('⚠️ Questa azione non si annulla da Argo: controlla il record prima di confermare.'))
         if az.invia_inviti(a):
@@ -184,12 +325,20 @@ class DialogoCoda(QDialog):
             avvisi.append(tr('L\'ordine nasce aperto, non registrato: lo controlli e lo rilasci in Business Central.'))
         if a["stato"] == "errore":
             avvisi.append(tr('⚠️ Ultimo tentativo non riuscito: {errore}', errore=a["esito"].get("errore", "")))
-        self.l_avviso.setText("\n".join(avvisi))
+        self.l_avviso.setText("<br>".join(avvisi))
+        self.b_conferma.setText(tr('✓ Conferma ed esegui in {sistema}', sistema=az.SISTEMI[chiave]["nome"]))
+        self.b_conferma.setEnabled(self.stato_sistemi[chiave])
         serve_record = az.DESTINAZIONI[a["tipo"]] is not None
         self.riga_record.setVisible(serve_record)
+        self.l_dove.setText(dove(a))
+        self.l_dove.setVisible(not serve_record)
         self.l_record.setText(tr('Cliente in Business Central:') if a["tipo"] == "ordine.crea" else tr('Record in Dynamics:'))
-        if serve_record:
+        if serve_record and self.stato_sistemi[chiave]:
             self._cerca()
+        elif serve_record:
+            self.c_record.clear()
+            self.c_record.addItem(tr('Collega prima {nome}', nome=az.SISTEMI[chiave]["nome"]), None)
+            self.c_record.setEnabled(False)
 
     # -- ricerca del record
     def _cerca(self, forza=False):
@@ -276,24 +425,23 @@ class DialogoCoda(QDialog):
             return
         destinazione = self.c_record.currentData() if az.DESTINAZIONI[a["tipo"]] is not None else None
         if az.DESTINAZIONI[a["tipo"]] is not None and not destinazione and a["tipo"] not in az.FACOLTATIVA:
-            QMessageBox.information(self, tr('Manca il record'), tr('Scegli prima il record di Dynamics su cui fare l\'azione.'))
+            QMessageBox.information(self, tr('Manca il record'), tr('Scegli prima il record su cui fare l\'azione.'))
             return
         if a["tipo"] in az.IRREVERSIBILI and QMessageBox.question(
                 self, tr('Confermi?'), tr('«{riepilogo}» non si annulla da Argo. Procedo?', riepilogo=a["riepilogo"])) != QMessageBox.Yes:
             return
-        azione_vista = dict(a, campi=self._campi_correnti())
-        if az.invia_inviti(azione_vista) and QMessageBox.question(
-                self, tr('Confermi?'), tr('Outlook manderà l\'invito a: {chi}. Procedo?',
-                                          chi=azione_vista["campi"].get("partecipanti", ""))) != QMessageBox.Yes:
-            return
         azione = dict(a, campi=self._campi_correnti())
+        if az.invia_inviti(azione) and QMessageBox.question(
+                self, tr('Confermi?'), tr('Outlook manderà l\'invito a: {chi}. Procedo?',
+                                          chi=azione["campi"].get("partecipanti", ""))) != QMessageBox.Yes:
+            return
         relazione = self._relazione(cartella) if a["tipo"] == "relazione.allega" else None
 
         def fn(_lav):
             return az.esegui(azione, destinazione, crm, relazione=relazione)
 
         self.b_conferma.setEnabled(False)
-        self.l_stato.setText(tr('Invio…'))
+        self.l_stato.setText(tr('Invio a {sistema}…', sistema=az.SISTEMI[az.sistema(a["tipo"])]["nome"]))
         self.lavoro = attrezzi.Lavoro(fn, self)
         self.lavoro.sig_fine.connect(lambda record: self._eseguita(cartella, azione, record))
         self.lavoro.sig_errore.connect(lambda errore: self._errore_invio(cartella, azione, errore))
@@ -314,10 +462,9 @@ class DialogoCoda(QDialog):
         QMessageBox.warning(self, tr('Invio non riuscito'), errore)
 
     def _togli_corrente(self, messaggio):
-        r = self.elenco.currentRow()
-        if 0 <= r < len(self.voci):
-            del self.voci[r]
-        self._riempi()
-        if self.voci:
-            self.elenco.setCurrentRow(min(r, len(self.voci) - 1))
+        i = self.indice
+        if 0 <= i < len(self.voci):
+            del self.voci[i]
+        self._mostra_collegamenti()
+        self._riempi(scegli=min(i, len(self.voci) - 1))
         self.l_stato.setText(messaggio)
