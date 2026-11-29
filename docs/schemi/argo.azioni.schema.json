@@ -40,7 +40,9 @@
           "lead.crea", "lead.aggiorna", "lead.squalifica",
           "contatto.aggiorna",
           "opportunita.crea", "opportunita.aggiorna", "opportunita.chiudi_persa",
-          "nota.crea", "attivita.crea", "relazione.allega"
+          "nota.crea", "attivita.crea", "relazione.allega",
+          "contatto.crea", "account.crea",
+          "appuntamento.crea", "email.bozza", "ordine.crea"
         ]},
         "riepilogo": {"type": "string", "description": "Una frase leggibile, quella che Peppino legge ad alta voce"},
         "destinatario": {"$ref": "#/$defs/destinatario"},
@@ -71,7 +73,19 @@
         "testo": {"type": "string", "description": "Testo della nota"},
         "tipo_attivita": {"enum": ["telefonata", "task"]},
         "oggetto": {"type": "string", "description": "Oggetto dell'attività"},
-        "scadenza": {"$ref": "#/$defs/data"}
+        "scadenza": {"$ref": "#/$defs/data"},
+        "ragione_sociale": {"type": "string", "description": "Nuovo account"},
+        "sito": {"type": "string"},
+        "citta": {"type": "string"},
+        "inizio": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}", "description": "Appuntamento: AAAA-MM-GG HH:MM, ora locale"},
+        "durata_minuti": {"type": "number"},
+        "luogo": {"type": "string"},
+        "partecipanti": {"type": "string", "description": "Email separate da virgola: Outlook manda loro l'invito"},
+        "note": {"type": "string"},
+        "destinatari": {"type": "string", "description": "Bozza di mail: email separate da virgola"},
+        "righe": {"type": "string", "description": "Ordine: «quantità | articolo | prezzo» separate da «;» (prezzo facoltativo)"},
+        "data_consegna": {"$ref": "#/$defs/data"},
+        "riferimento_cliente": {"type": "string", "description": "Numero d'ordine o riferimento del cliente"}
       }
     }
   }

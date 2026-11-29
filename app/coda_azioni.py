@@ -18,11 +18,13 @@ import crm_dynamics as crm
 
 ICONE = {"lead.crea": "🎯", "lead.aggiorna": "🎯", "lead.squalifica": "⛔", "contatto.aggiorna": "👤",
          "opportunita.crea": "💼", "opportunita.aggiorna": "💼", "opportunita.chiudi_persa": "⛔",
-         "nota.crea": "📝", "attivita.crea": "📅"}
+         "nota.crea": "📝", "attivita.crea": "⏰", "relazione.allega": "📎", "contatto.crea": "👤",
+         "account.crea": "🏢", "appuntamento.crea": "📅", "email.bozza": "✉️", "ordine.crea": "🧾"}
 
 
 def tipo_record(tipo):
-    nomi = {"lead": tr('Lead'), "contact": tr('Contatto'), "account": tr('Account'), "opportunity": tr('Opportunità')}
+    nomi = {"lead": tr('Lead'), "contact": tr('Contatto'), "account": tr('Account'), "opportunity": tr('Opportunità'),
+            "bc_cliente": tr('Cliente BC')}
     return nomi.get(tipo, tipo)
 
 
@@ -31,7 +33,10 @@ def etichetta_tipo(tipo):
             "contatto.aggiorna": tr('Aggiorna contatto'), "opportunita.crea": tr('Nuova opportunità'),
             "opportunita.aggiorna": tr('Aggiorna opportunità'),
             "opportunita.chiudi_persa": tr('Chiudi opportunità come persa'), "nota.crea": tr('Nota'),
-            "attivita.crea": tr('Attività'), "relazione.allega": tr('Allega la relazione dell\'incontro')}
+            "attivita.crea": tr('Attività'), "relazione.allega": tr('Allega la relazione dell\'incontro'),
+            "contatto.crea": tr('Nuovo contatto'), "account.crea": tr('Nuovo account'),
+            "appuntamento.crea": tr('Appuntamento in Outlook'), "email.bozza": tr('Bozza di mail in Outlook'),
+            "ordine.crea": tr('Ordine di vendita in Business Central')}
     return nomi.get(tipo, tipo)
 
 
@@ -41,7 +46,12 @@ def etichetta_campo(campo):
             "argomento": tr('Argomento'), "descrizione": tr('Descrizione'), "motivo": tr('Motivo'),
             "valore_stimato": tr('Valore stimato (€)'), "data_chiusura_stimata": tr('Chiusura stimata (AAAA-MM-GG)'),
             "titolo": tr('Titolo'), "testo": tr('Testo'), "tipo_attivita": tr('Tipo (telefonata o task)'),
-            "oggetto": tr('Oggetto'), "scadenza": tr('Scadenza (AAAA-MM-GG)')}
+            "oggetto": tr('Oggetto'), "scadenza": tr('Scadenza (AAAA-MM-GG)'),
+            "ragione_sociale": tr('Ragione sociale'), "sito": tr('Sito'), "citta": tr('Città'),
+            "inizio": tr('Inizio (AAAA-MM-GG HH:MM)'), "durata_minuti": tr('Durata (minuti)'), "luogo": tr('Luogo'),
+            "partecipanti": tr('Partecipanti (email)'), "note": tr('Note'), "destinatari": tr('Destinatari (email)'),
+            "righe": tr('Righe (quantità | articolo | prezzo; …)'), "data_consegna": tr('Consegna richiesta (AAAA-MM-GG)'),
+            "riferimento_cliente": tr('Riferimento del cliente')}
     return nomi.get(campo, campo)
 
 
@@ -55,7 +65,7 @@ class DialogoCoda(QDialog):
         self.lavoro = None
 
         lay = QVBoxLayout(self)
-        intro = QLabel(tr("Le azioni che hai dettato a Peppino sul telefono. Per ognuna scegli il record giusto in Dynamics, correggi se serve e conferma: niente va in Dynamics prima di «Conferma». Ambiente: {ambiente}.", ambiente=crm.ambiente() or "—"))
+        intro = QLabel(tr("Le azioni che hai dettato a Peppino sul telefono. Per ognuna scegli il record giusto (Dynamics o Business Central), correggi se serve e conferma: niente parte prima di «Conferma». Dynamics: {ambiente}.", ambiente=crm.ambiente() or "—"))
         intro.setWordWrap(True)
         lay.addWidget(intro)
 
@@ -77,7 +87,8 @@ class DialogoCoda(QDialog):
         self.riga_record = QWidget()
         rr = QHBoxLayout(self.riga_record)
         rr.setContentsMargins(0, 0, 0, 0)
-        rr.addWidget(QLabel(tr('Record in Dynamics:')))
+        self.l_record = QLabel(tr('Record in Dynamics:'))
+        rr.addWidget(self.l_record)
         self.c_record = QComboBox()
         rr.addWidget(self.c_record, 1)
         self.b_cerca = QPushButton(tr('🔍 Cerca di nuovo'))
@@ -92,7 +103,7 @@ class DialogoCoda(QDialog):
         dl.addWidget(self.l_avviso)
         dl.addStretch()
         pulsanti = QHBoxLayout()
-        self.b_conferma = QPushButton(tr('✓ Conferma e invia a Dynamics'))
+        self.b_conferma = QPushButton(tr('✓ Conferma ed esegui'))
         self.b_conferma.setProperty("primario", True)
         self.b_conferma.clicked.connect(self.conferma)
         pulsanti.addWidget(self.b_conferma)
@@ -167,11 +178,16 @@ class DialogoCoda(QDialog):
         avvisi = []
         if a["tipo"] in az.IRREVERSIBILI:
             avvisi.append(tr('⚠️ Questa azione non si annulla da Argo: controlla il record prima di confermare.'))
+        if az.invia_inviti(a):
+            avvisi.append(tr('✉️ Con dei partecipanti Outlook manda loro l\'invito appena confermi.'))
+        if a["tipo"] == "ordine.crea":
+            avvisi.append(tr('L\'ordine nasce aperto, non registrato: lo controlli e lo rilasci in Business Central.'))
         if a["stato"] == "errore":
             avvisi.append(tr('⚠️ Ultimo tentativo non riuscito: {errore}', errore=a["esito"].get("errore", "")))
         self.l_avviso.setText("\n".join(avvisi))
         serve_record = az.DESTINAZIONI[a["tipo"]] is not None
         self.riga_record.setVisible(serve_record)
+        self.l_record.setText(tr('Cliente in Business Central:') if a["tipo"] == "ordine.crea" else tr('Record in Dynamics:'))
         if serve_record:
             self._cerca()
 
@@ -183,7 +199,7 @@ class DialogoCoda(QDialog):
         if a["id"] in self.candidati and not forza:
             return self._proponi(a)
         self.c_record.clear()
-        self.c_record.addItem(tr('⏳ Cerco in Dynamics…'), None)
+        self.c_record.addItem(tr('⏳ Cerco…'), None)
         self.c_record.setEnabled(False)
         self.b_conferma.setEnabled(False)
 
@@ -214,10 +230,13 @@ class DialogoCoda(QDialog):
         trovati = self.candidati.get(a["id"], [])
         for tipo, id_record, descrizione in trovati:
             self.c_record.addItem(f"{tipo_record(tipo)} · {descrizione}", (tipo, id_record))
-        if not trovati:
-            self.c_record.addItem(tr('Nessun record trovato: cerca in Dynamics o scarta'), None)
-        self.c_record.setEnabled(bool(trovati))
-        self.b_conferma.setEnabled(bool(trovati))
+        facoltativo = a["tipo"] in az.FACOLTATIVA
+        if facoltativo:
+            self.c_record.addItem(tr('— nessun account —'), None)
+        if not trovati and not facoltativo:
+            self.c_record.addItem(tr('Nessun record trovato: correggi il nome o scarta'), None)
+        self.c_record.setEnabled(bool(trovati) or facoltativo)
+        self.b_conferma.setEnabled(bool(trovati) or facoltativo)
 
     # -- azioni dell'utente
     def _campi_correnti(self):
@@ -256,11 +275,16 @@ class DialogoCoda(QDialog):
         if not a or self.lavoro:
             return
         destinazione = self.c_record.currentData() if az.DESTINAZIONI[a["tipo"]] is not None else None
-        if az.DESTINAZIONI[a["tipo"]] is not None and not destinazione:
+        if az.DESTINAZIONI[a["tipo"]] is not None and not destinazione and a["tipo"] not in az.FACOLTATIVA:
             QMessageBox.information(self, tr('Manca il record'), tr('Scegli prima il record di Dynamics su cui fare l\'azione.'))
             return
         if a["tipo"] in az.IRREVERSIBILI and QMessageBox.question(
                 self, tr('Confermi?'), tr('«{riepilogo}» non si annulla da Argo. Procedo?', riepilogo=a["riepilogo"])) != QMessageBox.Yes:
+            return
+        azione_vista = dict(a, campi=self._campi_correnti())
+        if az.invia_inviti(azione_vista) and QMessageBox.question(
+                self, tr('Confermi?'), tr('Outlook manderà l\'invito a: {chi}. Procedo?',
+                                          chi=azione_vista["campi"].get("partecipanti", ""))) != QMessageBox.Yes:
             return
         azione = dict(a, campi=self._campi_correnti())
         relazione = self._relazione(cartella) if a["tipo"] == "relazione.allega" else None
@@ -269,7 +293,7 @@ class DialogoCoda(QDialog):
             return az.esegui(azione, destinazione, crm, relazione=relazione)
 
         self.b_conferma.setEnabled(False)
-        self.l_stato.setText(tr('Invio a Dynamics…'))
+        self.l_stato.setText(tr('Invio…'))
         self.lavoro = attrezzi.Lavoro(fn, self)
         self.lavoro.sig_fine.connect(lambda record: self._eseguita(cartella, azione, record))
         self.lavoro.sig_errore.connect(lambda errore: self._errore_invio(cartella, azione, errore))
@@ -277,9 +301,9 @@ class DialogoCoda(QDialog):
 
     def _eseguita(self, cartella, azione, record):
         self.lavoro = None
-        tipo, id_record = record
+        tipo, id_record, web = record
         az.segna(cartella, azione["id"], "eseguita", campi=azione["campi"],
-                 record={"tipo": tipo, "id": id_record, "link": crm.link(tipo, id_record)})
+                 record={"tipo": tipo, "id": id_record, "link": az.link(tipo, id_record, crm, web)})
         self._togli_corrente(tr('✓ Fatto: «{riepilogo}».', riepilogo=azione["riepilogo"]))
 
     def _errore_invio(self, cartella, azione, errore):

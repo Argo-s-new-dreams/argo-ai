@@ -665,10 +665,15 @@ Con *Taccuino Plus* sull'iPhone puoi dettare a **Peppino**, anche in auto, cosa 
 
 1. In alto compare **📋 Azioni CRM (n)**, con il numero delle azioni in coda.
 2. A sinistra l'elenco; a destra l'azione scelta, con la frase da cui nasce. Argo cerca in Dynamics il **record** giusto (lead, contatto, account od opportunità, per nome, azienda, email o argomento): scegli quello corretto.
-3. Correggi i campi se serve (**Salva correzioni** li tiene per dopo), poi **✓ Conferma e invia a Dynamics**, oppure **Scarta**.
+3. Correggi i campi se serve (**Salva correzioni** li tiene per dopo), poi **✓ Conferma ed esegui**, oppure **Scarta**.
 4. Squalificare un lead e chiudere un'opportunità come persa non si annullano da Argo: Argo chiede conferma.
 5. Se in auto hai detto a Peppino di **allegare la relazione dell'incontro**, trovi l'azione «Allega la relazione dell'incontro»: Argo la scrive come nota sul record scelto, prendendo la relazione dell'incontro registrato. Se la relazione non è ancora stata scritta su questo computer, l'azione resta in coda: premi prima *Scrivi relazione* su quell'incontro.
-6. L'esito resta nell'incontro (`argo-azioni.json`): se il telefono rimanda lo stesso dialogo, le azioni già fatte o scartate non tornano in coda. Formato e tipi di azione: [docs/AZIONI-CRM.md](AZIONI-CRM.md).
+6. Oltre a Dynamics, dalla stessa coda:
+   - **📅 Appuntamento in Outlook**: oggetto, inizio, durata, luogo, partecipanti. Con dei partecipanti Outlook manda loro l'invito: Argo te lo chiede prima. Serve il permesso «Calendars.ReadWrite»: la prima volta ricollega Microsoft 365 in Impostazioni.
+   - **✉️ Bozza di mail in Outlook**: resta tra le bozze, non parte mai da sola.
+   - **🧾 Ordine di vendita in Business Central**: scegli il cliente in Business Central, controlla le righe («quantità | articolo | prezzo», separate da «;»; l'articolo per codice o nome). L'ordine nasce aperto, non registrato. Si collega in *Impostazioni › Business Central* (ambiente e società).
+   - **👤 Nuovo contatto** (con o senza account) e **🏢 Nuovo account** in Dynamics; i promemoria sono attività con scadenza sul cliente.
+7. L'esito resta nell'incontro (`argo-azioni.json`): se il telefono rimanda lo stesso dialogo, le azioni già fatte o scartate non tornano in coda. Formato e tipi di azione: [docs/AZIONI-CRM.md](AZIONI-CRM.md).
 
 ### Clienti (Dynamics 365 Sales)
 

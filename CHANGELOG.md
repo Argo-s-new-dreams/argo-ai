@@ -2,6 +2,12 @@
 
 Le versioni hanno il formato `AAAAMMGG.HHMM` (ora di Roma). Il manuale completo è in [docs/MANUALE.md](docs/MANUALE.md).
 
+## 20261129.1650: Peppino mette in coda appuntamenti, mail, contatti e ordini
+- La coda **📋 Azioni CRM** non è più solo Dynamics. Arrivano da Peppino anche gli **appuntamenti in Outlook**, le **bozze di mail**, i **nuovi contatti** (con o senza account), i **nuovi account** e gli **ordini di vendita in Business Central**, oltre a note, promemoria e attività che c'erano già.
+- **Appuntamenti**: se hanno dei partecipanti, Outlook manda loro l'invito, e Argo chiede conferma prima di crearli. Serve il permesso «Calendars.ReadWrite»: la prima volta ricollega Microsoft 365 nelle Impostazioni.
+- **Ordini**: scegli il cliente in Business Central e controlli le righe. L'ordine nasce aperto, non registrato. Nuova sezione **Impostazioni › Business Central** (ambiente e società); nell'app Entra di Argo serve il permesso delegato «Financials.ReadWrite.All».
+- Il pulsante della coda adesso si chiama **✓ Conferma ed esegui**.
+
 ## 20261129.1430: Peppino allega la relazione dell'incontro
 - Nuova azione in **📋 Azioni CRM**: **Allega la relazione dell'incontro**. Quando in auto dici a Peppino di allegarla, alla conferma Argo scrive la relazione di quell'incontro come nota sul record di Dynamics che scegli. Se la relazione non è ancora pronta su questo computer, l'azione resta in coda con l'indicazione di scriverla prima.
 

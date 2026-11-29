@@ -13,7 +13,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-VERSIONE = "20261129.1430"
+VERSIONE = "20261129.1650"
 import diagnostica  # noqa: E402  per primo: così finiscono nel registro anche gli errori negli import qui sotto
 if __name__ == "__main__":
     diagnostica.inizia(VERSIONE)
@@ -1502,6 +1502,28 @@ class Finestra(QMainWindow):
         f7.addRow("", n7)
         lay.addWidget(g7)
 
+        g9 = QGroupBox(tr('Business Central (facoltativo) · ordini dettati a Peppino'))
+        f9 = QFormLayout(g9)
+        self.e_bc_ambiente = QLineEdit(imp.get("bc_ambiente", ""))
+        self.e_bc_ambiente.setPlaceholderText("production")
+        f9.addRow(tr('Ambiente:'), self.e_bc_ambiente)
+        self.e_bc_societa = QLineEdit(imp.get("bc_societa", ""))
+        self.e_bc_societa.setPlaceholderText(tr("nome della società (vuoto se è una sola)"))
+        f9.addRow(tr('Società:'), self.e_bc_societa)
+        r9 = QHBoxLayout()
+        self.b_bc = QPushButton(tr('Collega'))
+        self.b_bc.clicked.connect(self.collega_bc)
+        self.l_bc = QLabel(tr('Usa Client ID e Tenant ID di Microsoft 365 qui sopra.'))
+        self.l_bc.setWordWrap(True)
+        r9.addWidget(self.b_bc)
+        r9.addWidget(self.l_bc, 1)
+        f9.addRow("", r9)
+        n9 = QLabel(tr("Nell'app Entra di Argo serve in più il permesso delegato «Dynamics 365 Business Central · Financials.ReadWrite.All» (poi «Grant admin consent»). Argo crea in Business Central solo gli ordini che confermi nella coda di Peppino, aperti e non registrati."))
+        n9.setWordWrap(True)
+        n9.setProperty("ruolo", "tenue")
+        f9.addRow("", n9)
+        lay.addWidget(g9)
+
         g8 = QGroupBox(tr('Ricerca web (facoltativa) · scheda pubblica dei clienti'))
         f8 = QFormLayout(g8)
         import ricerca_web
@@ -1803,6 +1825,36 @@ class Finestra(QMainWindow):
         lav.sig_fine.connect(fine)
         lav.sig_errore.connect(errore)
         self._lav_d365 = lav
+        lav.start()
+
+    def collega_bc(self):
+        import business_central as bc
+        imp = core.carica_impostazioni()
+        imp["m365_client_id"] = self.e_m365_client.text().strip()
+        imp["m365_tenant_id"] = self.e_m365_tenant.text().strip()
+        imp["bc_ambiente"] = self.e_bc_ambiente.text().strip()
+        imp["bc_societa"] = self.e_bc_societa.text().strip()
+        core.salva_impostazioni(imp)
+        if not bc.configurato():
+            QMessageBox.warning(self, tr('Business Central'), tr("Inserisci Client ID e Tenant ID (Microsoft 365) e l'ambiente di Business Central."))
+            return
+        self.l_bc.setText(tr('Si è aperto il browser: accedi e accetta il permesso per Business Central (hai 5 minuti)…'))
+        self.b_bc.setEnabled(False)
+        lav = attrezzi.Lavoro(lambda _l: bc.accedi(), self)
+
+        def fine(societa):
+            self.b_bc.setEnabled(True)
+            self.l_bc.setText(tr('✅ Collegato a Business Central · {societa}', societa=societa))
+            self.raise_()
+            self.activateWindow()
+
+        def errore(e):
+            self.b_bc.setEnabled(True)
+            self.l_bc.setText(f"⚠️ {e}")
+
+        lav.sig_fine.connect(fine)
+        lav.sig_errore.connect(errore)
+        self._lav_bc = lav
         lav.start()
 
     def prova_ricerca_web(self):
