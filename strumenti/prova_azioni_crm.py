@@ -54,4 +54,7 @@ with tempfile.TemporaryDirectory() as d:
     assert [a for a in az.azioni(d) if a["id"] == elenco[2]["id"]][0]["campi"]["motivo"] == "corretto"
 for v, atteso in (("12.500", 12500), ("12500.5", 12500.5), ("1.250.000", 1250000), ("€ 30000", 30000), (7, 7)):
     assert az._numero(v) == atteso, (v, az._numero(v))
+# Il messaggio del Ponte usa un campo che si chiama {testo}: tr() non deve confonderlo con il proprio argomento
+from lingua import tr
+assert tr("📱 Incontro ricevuto dall'iPhone: {testo}", testo="Peppino · dettatura").endswith("Peppino · dettatura")
 print("tutte le prove passate")

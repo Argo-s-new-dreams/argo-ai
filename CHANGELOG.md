@@ -2,6 +2,9 @@
 
 Le versioni hanno il formato `AAAAMMGG.HHMM` (ora di Roma). Il manuale completo è in [docs/MANUALE.md](docs/MANUALE.md).
 
+## 20261129.1100: niente più errore quando arriva un incontro dall'iPhone
+- Corretto l'errore «tr() got multiple values for argument 'testo'» che compariva quando il Ponte riceveva un incontro dall'iPhone (e cercando in Dynamics un cliente che non c'è): l'incontro arrivava, ma Argo mostrava la finestra d'errore.
+
 ## 20261128.1841: l'assistente di Taccuino Plus si chiama Peppino
 - L'assistente a voce del telefono ha un nome italiano: **Peppino** («Peppino, prendi nota!»). Cambiano i testi della coda **📋 Azioni CRM**, del manuale e del formato `argo.azioni`.
 
