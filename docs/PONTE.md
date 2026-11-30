@@ -58,5 +58,5 @@ Quando telefono e computer non si vedono in rete locale. Dettagli in `app/ponte_
 | File | `argo-ponte/<id telefono>/incontri/<id incontro>.argo`; il computer li importa ogni minuto e li cancella. Fino a 4 MB caricamento diretto, oltre a blocchi (upload session) |
 | Cifratura | AES-256-GCM, chiave = SHA-256(«argo-ponte-onedrive-v1» ‖ hash del segreto del Ponte), percorso come dato autenticato; formato `ARGO1` + nonce 12 byte + testo cifrato con tag. Microsoft vede solo dati illeggibili |
 | Cosa non passa | Impronte vocali (dati biometrici): solo Ponte in rete locale |
-| Registro uscite | La riserva è una scelta dell'utente; il telefono non usa altri servizi cloud |
+| Attivazione | Spenta finché non la attivi sul computer e non accedi dal telefono; il telefono non usa altri servizi cloud |
 
