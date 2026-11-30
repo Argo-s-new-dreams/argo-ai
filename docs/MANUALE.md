@@ -581,16 +581,21 @@ Argo per iPhone riconosce le stesse persone dell'anagrafe: le impronte dei due m
 
 Da riga di comando: `python voci_core.py esporta-iphone anagrafe.argovoci [NOME ...]` (senza nomi esporta tutte le voci).
 
-### Incontri dall'iPhone (Ponte)
+### Incontri dal telefono (Ponte · iPhone e Android)
 
-La pagina **Incontri** raccoglie ciò che registri con **Argo per iPhone** in fiera o dai clienti.
+La pagina **Incontri** raccoglie ciò che registri con **Argo per iPhone** o **Argo per Android** in fiera o dai clienti. Il collegamento è lo stesso per i due telefoni e funziona con Argo su Mac e su Windows.
 
-1. Premi **📱 Collega iPhone…**: compare un QR valido 5 minuti.
-2. Sull'iPhone: **Argo › Impostazioni › Argo sul computer › Collega** e inquadra il QR.
-3. Da quel momento, quando l'iPhone è sulla stessa rete e Argo è aperto, gli incontri trascritti arrivano da soli; puoi anche tirare giù l'elenco sull'iPhone per sincronizzare o usare **Invia ad Argo** in un incontro.
-4. **Su un'altra rete** (ufficio, hotel, hotspot) non serve ricollegare: quando gli indirizzi salvati non rispondono, l'iPhone (dalla 1.1.1) cerca il computer in rete locale con Bonjour, per il suo id, e a ogni sincronizzazione riceve indirizzi e porta aggiornati. Servono Mac e iPhone sulla **stessa rete** e Argo aperto. Su Windows la ricerca Bonjour funziona se è installato Bonjour di Apple; altrimenti l'iPhone prova gli indirizzi e il nome `.local` del computer. Se proprio non si trovano (per esempio una rete ospiti che isola i dispositivi), rifai **📱 Collega iPhone…**: il nuovo QR sostituisce il vecchio abbinamento.
-5. **iPhone collegati ▾** mostra i dispositivi e l'ultimo contatto; da lì li scolleghi.
-6. **Importa pacchetto…** accetta anche i `.zip` arrivati per AirDrop o mail.
+1. Premi **📱 Collega telefono…**: compare un QR valido 5 minuti.
+2. Sul telefono: **Argo › Impostazioni › Argo sul computer › Collega** e inquadra il QR (Android: dalla 0.5.0).
+3. Da quel momento, quando il telefono è sulla stessa rete e Argo è aperto, gli incontri trascritti arrivano da soli. Sull'iPhone puoi anche tirare giù l'elenco o usare **Invia ad Argo**; su Android riapri l'elenco, tocca la striscia «incontri solo sul telefono» o **Sincronizza ora** nelle Impostazioni.
+4. **Su un'altra rete** (ufficio, hotel, hotspot) non serve ricollegare: quando gli indirizzi salvati non rispondono, il telefono cerca il computer in rete locale (DNS-SD/Bonjour) per il suo id, e a ogni sincronizzazione riceve indirizzi e porta aggiornati. Su Mac l'annuncio è del sistema; **su Windows lo fa Argo da solo** (dalla 20261130.1255), senza installare Bonjour di Apple. Se proprio non si trovano (per esempio una rete ospiti che isola i dispositivi), rifai **📱 Collega telefono…**: il nuovo QR sostituisce il vecchio abbinamento.
+5. **Su Windows**, la finestra del QR controlla le due cause tipiche del «il telefono non trova il PC»:
+   - **rete Pubblica**: Windows blocca le connessioni in entrata. Se è la rete di casa o dell'ufficio, impostala come *Privata* (il link porta alle Impostazioni di rete);
+   - **regola del firewall mancante**: il pulsante **🛡 Consenti al telefono di raggiungere Argo** crea la regola «Argo Ponte (rete locale)» (porta del Ponte e ricerca in rete locale, solo reti private e di dominio). Windows chiede la conferma dell'amministratore; sui PC aziendali senza diritti di amministratore chiedi all'IT di aprire quella porta TCP in entrata.
+6. **Telefoni collegati ▾** mostra i dispositivi e l'ultimo contatto; da lì li scolleghi.
+7. **Importa pacchetto…** accetta anche i `.zip` arrivati per AirDrop o mail.
+
+Le voci note per riconoscere chi parla (*Voci › Per iPhone*) per ora vanno solo all'iPhone.
 
 Come è protetto il canale: [docs/PONTE.md](PONTE.md).
 

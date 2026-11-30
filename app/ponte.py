@@ -378,6 +378,7 @@ class Ponte:
         self._blocco = threading.Lock()
         self.porta = None
         self._bonjour = None
+        self._zeroconf = None
 
     @property
     def attivo(self):
@@ -402,8 +403,13 @@ class Ponte:
         return self.porta
 
     def _annuncia(self):
-        """Annuncio Bonjour del Ponte, perché l'iPhone ritrovi il computer su un'altra rete o con un'altra porta.
-        Mac: dns-sd di sistema. Windows: dns-sd.exe di Bonjour, se c'è; altrimenti restano indirizzi e nome .local."""
+        """Annuncio DNS-SD del Ponte, perché il telefono (iPhone o Android) ritrovi il computer se cambia indirizzo o porta.
+        Mac: dns-sd di sistema. Windows e Linux: libreria zeroconf (Python puro, niente Bonjour da installare);
+        se manca, dns-sd.exe di Bonjour se c'è; altrimenti restano gli indirizzi del QR."""
+        id_desktop, nome = identita()
+        nome_servizio = f"Argo {nome}"[:60]
+        if sys.platform != "darwin" and self._annuncia_zeroconf(nome_servizio, id_desktop):
+            return
         comando = None
         if sys.platform == "darwin":
             comando = "/usr/bin/dns-sd"
@@ -413,16 +419,48 @@ class Ponte:
                  if p.exists()), None)
         if not comando or not Path(comando).exists() and not shutil.which(comando):
             return
-        id_desktop, nome = identita()
         try:
             self._bonjour = subprocess.Popen(
-                [comando, "-R", f"Argo {nome}"[:60], SERVIZIO_BONJOUR, "local", str(self.porta), f"id={id_desktop}"],
+                [comando, "-R", nome_servizio, SERVIZIO_BONJOUR, "local", str(self.porta), f"id={id_desktop}"],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except OSError:
             self._bonjour = None
 
+    def _annuncia_zeroconf(self, nome_servizio, id_desktop):
+        """Annuncio con python-zeroconf sugli indirizzi IPv4 privati. True se è partito."""
+        try:
+            from zeroconf import IPVersion, ServiceInfo, Zeroconf
+        except ImportError:
+            return False
+        indirizzi = [ip for ip in indirizzi_locali() if not ip.endswith(".local")]
+        if not indirizzi:
+            return False
+        try:
+            info = ServiceInfo(
+                f"{SERVIZIO_BONJOUR}.local.",
+                f"{nome_servizio}.{SERVIZIO_BONJOUR}.local.",
+                addresses=[socket.inet_aton(ip) for ip in indirizzi],
+                port=self.porta,
+                properties={"id": id_desktop},
+                server=f"{nome_mdns().removesuffix('.local')}.local.",
+            )
+            zc = Zeroconf(ip_version=IPVersion.V4Only)
+            zc.register_service(info, allow_name_change=True)
+            self._zeroconf = (zc, info)
+            return True
+        except Exception:  # rete senza multicast, porta 5353 occupata...: restano gli indirizzi del QR
+            return False
+
     def ferma(self):
+        if self._zeroconf:
+            zc, info = self._zeroconf
+            try:
+                zc.unregister_service(info)
+                zc.close()
+            except Exception:
+                pass
+            self._zeroconf = None
         if self._bonjour:
             try:
                 self._bonjour.terminate()
@@ -462,3 +500,56 @@ class Ponte:
             "h": indirizzi_locali(), "f": impronta, "c": self.nuovo_codice(), "i": _id,
         }
         return "argo-ponte:" + json.dumps(dati, separators=(",", ":"), ensure_ascii=False)
+
+
+# ---------------------------------------------------------------- firewall di Windows
+
+REGOLA_FIREWALL = "Argo Ponte (rete locale)"
+
+
+def _powershell(script, timeout=15):
+    r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+                       capture_output=True, text=True, timeout=timeout,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return r.stdout.strip()
+
+
+def diagnosi_windows(porta):
+    """Su Windows, ciò che di solito impedisce al telefono di raggiungere il Ponte.
+
+    Ritorna {'rete_pubblica': bool, 'regola': bool} oppure None (non Windows o non verificabile).
+    Rete «Pubblica»: Windows blocca le connessioni in entrata anche con la regola per le reti private.
+    """
+    if not sys.platform.startswith("win"):
+        return None
+    try:
+        categorie = _powershell("(Get-NetConnectionProfile | Where-Object IPv4Connectivity -ne 'Disconnected').NetworkCategory -join ','")
+        regola = _powershell(f"if (Get-NetFirewallRule -DisplayName '{REGOLA_FIREWALL}' -ErrorAction SilentlyContinue) {{ 'si' }}")
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return {"rete_pubblica": "Public" in categorie.split(","), "regola": regola == "si", "porta": porta}
+
+
+def apri_firewall_windows(porta):
+    """Crea (da amministratore, con la richiesta UAC di Windows) la regola che lascia entrare il telefono:
+    TCP sulla porta del Ponte e UDP 5353 per la ricerca DNS-SD, solo per reti Private e di Dominio.
+    È l'utente a premere il pulsante e ad approvare la richiesta. Ritorna True se la regola ora c'è."""
+    if not sys.platform.startswith("win"):
+        return False
+    porta = int(porta)
+    comandi = (
+        f"Remove-NetFirewallRule -DisplayName '{REGOLA_FIREWALL}' -ErrorAction SilentlyContinue; "
+        f"New-NetFirewallRule -DisplayName '{REGOLA_FIREWALL}' -Direction Inbound -Protocol TCP -LocalPort {porta} "
+        f"-Action Allow -Profile Private,Domain | Out-Null; "
+        f"New-NetFirewallRule -DisplayName '{REGOLA_FIREWALL}' -Direction Inbound -Protocol UDP -LocalPort 5353 "
+        f"-Action Allow -Profile Private,Domain | Out-Null"
+    )
+    codificato = base64.b64encode(comandi.encode("utf-16-le")).decode("ascii")
+    try:
+        _powershell("Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden "
+                    f"-ArgumentList '-NoProfile','-EncodedCommand','{codificato}'", timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    d = diagnosi_windows(porta)
+    return bool(d and d["regola"])
+

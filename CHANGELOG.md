@@ -2,6 +2,12 @@
 
 Le versioni hanno il formato `AAAAMMGG.HHMM` (ora di Roma). Il manuale completo è in [docs/MANUALE.md](docs/MANUALE.md).
 
+## 20261130.1255: il telefono Android si collega come l'iPhone, anche a Windows
+- **Collega telefono…** (prima «Collega iPhone…»): lo stesso QR vale per iPhone e per **Argo per Android dalla 0.5.0**. Gli incontri registrati su Android arrivano da soli negli Incontri, come quelli dell'iPhone.
+- **Windows ritrova il telefono senza Bonjour**: Argo annuncia da solo il Ponte in rete locale (libreria `zeroconf`), così il telefono lo ritrova anche se il PC cambia indirizzo. Prima serviva installare Bonjour di Apple.
+- **Aiuto firewall su Windows**: la finestra del QR avvisa se la rete è *Pubblica* (Windows blocca il telefono) e propone **🛡 Consenti al telefono di raggiungere Argo**, che crea la regola del firewall solo per le reti private, con la conferma dell'amministratore.
+- Testi aggiornati in italiano, inglese, spagnolo e tedesco; manuale e `docs/PONTE.md` aggiornati.
+
 ## 20261129.1800: «Azioni di Peppino», più chiara e per tutti i sistemi
 - Il pulsante negli Incontri ora si chiama **📋 Azioni di Peppino (n)**: la coda non riguarda più solo il CRM, ma anche il calendario, la posta e l'ERP.
 - La finestra è stata riorganizzata:

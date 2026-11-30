@@ -403,14 +403,14 @@ class _Avvisi(QObject):
 
 
 class DialogoAbbina(QDialog):
-    """Mostra il QR da inquadrare con Argo per iPhone (Impostazioni › Argo sul computer › Collega)."""
+    """Mostra il QR da inquadrare con Argo sul telefono, iPhone o Android (Impostazioni › Argo sul computer › Collega)."""
 
     def __init__(self, ponte, parent=None):
         super().__init__(parent)
         self.ponte = ponte
-        self.setWindowTitle(tr('Collega un iPhone'))
+        self.setWindowTitle(tr('Collega un telefono'))
         lay = QVBoxLayout(self)
-        testo = QLabel(tr('Su iPhone apri <b>Argo › Impostazioni › Argo sul computer › Collega</b> e inquadra il codice.<br>Il codice vale 5 minuti e una sola volta. iPhone e computer devono essere sulla stessa rete.'))
+        testo = QLabel(tr('Sul telefono (iPhone o Android) apri <b>Argo › Impostazioni › Argo sul computer › Collega</b> e inquadra il codice.<br>Il codice vale 5 minuti e una sola volta. Telefono e computer devono essere sulla stessa rete.'))
         testo.setWordWrap(True)
         lay.addWidget(testo)
         self.qr = QLabel()
@@ -421,6 +421,17 @@ class DialogoAbbina(QDialog):
         self.stato.setProperty("ruolo", "tenue")
         self.stato.setWordWrap(True)
         lay.addWidget(self.stato)
+        # Windows: rete «Pubblica» o regola del firewall mancante sono le cause tipiche del «telefono non trova il PC»
+        self.aiuto = QLabel("")
+        self.aiuto.setWordWrap(True)
+        self.aiuto.setOpenExternalLinks(True)
+        self.aiuto.hide()
+        lay.addWidget(self.aiuto)
+        self.b_firewall = QPushButton(tr('🛡 Consenti al telefono di raggiungere Argo (richiede amministratore)'))
+        self.b_firewall.setToolTip(tr("Crea nel firewall di Windows la regola «Argo Ponte (rete locale)»: porta del Ponte e ricerca in rete locale, solo per reti private. Windows chiede la conferma dell'amministratore."))
+        self.b_firewall.clicked.connect(self._apri_firewall)
+        self.b_firewall.hide()
+        lay.addWidget(self.b_firewall)
         riga = QHBoxLayout()
         b_nuovo = QPushButton(tr('Nuovo codice'))
         b_nuovo.clicked.connect(self._mostra)
@@ -447,6 +458,30 @@ class DialogoAbbina(QDialog):
         self.qr.setPixmap(pix.scaled(340, 340, Qt.KeepAspectRatio, Qt.FastTransformation))
         indirizzi = ", ".join(pt.indirizzi_locali())
         self.stato.setText(tr('In ascolto su {indirizzi} · porta {porta}. Al primo collegamento il sistema potrebbe chiedere di consentire le connessioni in entrata.', indirizzi=indirizzi, porta=self.ponte.porta))
+        self._diagnosi()
+
+    def _diagnosi(self):
+        d = pt.diagnosi_windows(self.ponte.porta)
+        if not d:
+            return
+        righe = []
+        if d["rete_pubblica"]:
+            righe.append(tr('⚠️ Windows considera questa rete <b>Pubblica</b> e blocca le connessioni dal telefono. Se è la rete di casa o dell\'ufficio, impostala come <b>Privata</b>: <a href="ms-settings:network-status">Impostazioni › Rete e Internet</a> › Proprietà › Tipo di profilo di rete.'))
+        if not d["regola"]:
+            righe.append(tr('⚠️ Nel firewall di Windows manca la regola per Argo: il telefono potrebbe non raggiungere questo PC.'))
+        self.aiuto.setText("<br>".join(righe))
+        self.aiuto.setVisible(bool(righe))
+        self.b_firewall.setVisible(not d["regola"])
+
+    def _apri_firewall(self):
+        self.b_firewall.setEnabled(False)
+        ok = pt.apri_firewall_windows(self.ponte.porta)
+        self.b_firewall.setEnabled(True)
+        if ok:
+            self.stato.setText(tr('✅ Regola del firewall creata. Riprova a inquadrare il codice dal telefono.'))
+        else:
+            self.stato.setText(tr('La regola non è stata creata (richiesta annullata o permessi mancanti). Puoi chiedere all\'IT di consentire ad Argo la porta {porta} TCP in entrata sulle reti private.', porta=self.ponte.porta))
+        self._diagnosi()
 
     def abbinato(self, nome):
         self.stato.setText(tr('✅ {nome} collegato. Puoi chiudere questa finestra.', nome=nome))
@@ -469,11 +504,11 @@ class SchedaIncontri(QWidget):
         lay = QVBoxLayout(self)
         bar = QHBoxLayout()
         # Stile Argo: un solo pulsante principale per pagina («Scrivi relazione»); il collegamento è secondario.
-        self.b_collega = QPushButton(tr('📱 Collega iPhone…'))
+        self.b_collega = QPushButton(tr('📱 Collega telefono…'))
         self.b_collega.clicked.connect(self.collega)
         bar.addWidget(self.b_collega)
         self.b_dispositivi = QToolButton()
-        self.b_dispositivi.setText(tr('iPhone collegati ▾'))
+        self.b_dispositivi.setText(tr('Telefoni collegati ▾'))
         self.b_dispositivi.setPopupMode(QToolButton.InstantPopup)
         bar.addWidget(self.b_dispositivi)
         b_importa = QPushButton(tr('Importa pacchetto…'))
@@ -672,7 +707,7 @@ class SchedaIncontri(QWidget):
         self._lento.setInterval(2500)
         self._lento.timeout.connect(self._avanza_piano)
 
-        self.vuoto = tema.StatoVuoto("Nessun incontro ancora. Collega l'iPhone con «📱 Collega iPhone…» in alto: "
+        self.vuoto = tema.StatoVuoto("Nessun incontro ancora. Collega il telefono (iPhone o Android) con «📱 Collega telefono…» in alto: "
                                      "gli incontri registrati in fiera o dai clienti arriveranno qui da soli. "
                                      "Oppure crea un incontro da una registrazione o da un video con "
                                      "«🎙 Nuovo da audio/video…», o trascina qui i file.")
@@ -700,17 +735,17 @@ class SchedaIncontri(QWidget):
     def _aggiorna_stato_ponte(self, porta=None):
         n = len(pt.dispositivi())
         if self.ponte.attivo:
-            self.l_ponte.setText((tr('🔒 Ponte attivo in rete locale (porta {porta}) · 1 iPhone collegato · cifrato, nessun cloud', porta=porta or self.ponte.porta) if n == 1 else tr('🔒 Ponte attivo in rete locale (porta {porta}) · {n} iPhone collegati · cifrato, nessun cloud', porta=porta or self.ponte.porta, n=n)))
+            self.l_ponte.setText((tr('🔒 Ponte attivo in rete locale (porta {porta}) · 1 telefono collegato · cifrato, nessun cloud', porta=porta or self.ponte.porta) if n == 1 else tr('🔒 Ponte attivo in rete locale (porta {porta}) · {n} telefoni collegati · cifrato, nessun cloud', porta=porta or self.ponte.porta, n=n)))
         else:
-            self.l_ponte.setText(tr('Ponte spento: si accende quando colleghi un iPhone.'))
+            self.l_ponte.setText(tr('Ponte spento: si accende quando colleghi un telefono.'))
         m = QMenu(self.b_dispositivi)
         for d in pt.dispositivi():
             visto = d.get("ultimo_contatto") or "mai"
             sotto = m.addMenu(tr('{nome} · ultimo contatto {visto}', nome=d['nome'], visto=visto))
-            azione = sotto.addAction(tr('Scollega questo iPhone'))
+            azione = sotto.addAction(tr('Scollega questo telefono'))
             azione.triggered.connect(lambda _c=False, i=d["id"], nome=d["nome"]: self._scollega(i, nome))
         if not pt.dispositivi():
-            m.addAction(tr('Nessun iPhone collegato')).setEnabled(False)
+            m.addAction(tr('Nessun telefono collegato')).setEnabled(False)
         self.b_dispositivi.setMenu(m)
 
     def _scollega(self, id_dispositivo, nome):
@@ -734,7 +769,7 @@ class SchedaIncontri(QWidget):
             self._aggiorna_stato_ponte()
         elif tipo == "incontro":
             self.aggiorna()
-            self.finestra.statusBar().showMessage(tr("📱 Incontro ricevuto dall'iPhone: {testo}", testo=testo), 8000)
+            self.finestra.statusBar().showMessage(tr("📱 Incontro ricevuto dal telefono: {testo}", testo=testo), 8000)
 
     def occupata(self):
         return self.lavoro is not None or self.lavoro_file is not None
@@ -948,7 +983,7 @@ class SchedaIncontri(QWidget):
         vuota = not self._incontri
         self.vuoto.setVisible(vuota)
         self.div.setVisible(not vuota)
-        # Stile Argo: senza incontri le azioni sugli incontri si nascondono e il primario diventa «Collega iPhone»
+        # Stile Argo: senza incontri le azioni sugli incontri si nascondono e il primario diventa «Collega telefono»
         self.b_cartella.setVisible(not vuota)
         for w in (self.b_relazione, self.l_foto, self.c_vision, self.l_template, self.c_template):
             w.setVisible(not vuota)

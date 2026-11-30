@@ -1148,5 +1148,21 @@
  "📋 Azioni di Peppino ({n})": "📋 Peppinos Aktionen ({n})",
  "CRM": "CRM",
  "calendario e posta": "Kalender und Mail",
- "ERP": "ERP"
+ "ERP": "ERP",
+ "Collega un telefono": "Telefon verbinden",
+ "Sul telefono (iPhone o Android) apri <b>Argo › Impostazioni › Argo sul computer › Collega</b> e inquadra il codice.<br>Il codice vale 5 minuti e una sola volta. Telefono e computer devono essere sulla stessa rete.": "Öffne auf dem Telefon (iPhone oder Android) <b>Argo › Einstellungen › Argo auf dem Computer › Verbinden</b> und scanne den Code.<br>Der Code gilt 5 Minuten und nur einmal. Telefon und Computer müssen im selben Netzwerk sein.",
+ "🛡 Consenti al telefono di raggiungere Argo (richiede amministratore)": "🛡 Telefon den Zugriff auf Argo erlauben (Administrator erforderlich)",
+ "Crea nel firewall di Windows la regola «Argo Ponte (rete locale)»: porta del Ponte e ricerca in rete locale, solo per reti private. Windows chiede la conferma dell'amministratore.": "Erstellt in der Windows-Firewall die Regel «Argo Ponte (rete locale)»: Port der Brücke und Suche im lokalen Netz, nur für private Netzwerke. Windows fragt nach der Bestätigung des Administrators.",
+ "📱 Collega telefono…": "📱 Telefon verbinden…",
+ "Telefoni collegati ▾": "Verbundene Telefone ▾",
+ "⚠️ Windows considera questa rete <b>Pubblica</b> e blocca le connessioni dal telefono. Se è la rete di casa o dell'ufficio, impostala come <b>Privata</b>: <a href=\"ms-settings:network-status\">Impostazioni › Rete e Internet</a> › Proprietà › Tipo di profilo di rete.": "⚠️ Windows stuft dieses Netzwerk als <b>Öffentlich</b> ein und blockiert Verbindungen vom Telefon. Wenn es dein Heim- oder Büronetz ist, stelle es auf <b>Privat</b>: <a href=\"ms-settings:network-status\">Einstellungen › Netzwerk und Internet</a> › Eigenschaften › Netzwerkprofiltyp.",
+ "⚠️ Nel firewall di Windows manca la regola per Argo: il telefono potrebbe non raggiungere questo PC.": "⚠️ In der Windows-Firewall fehlt die Regel für Argo: das Telefon erreicht diesen PC möglicherweise nicht.",
+ "✅ Regola del firewall creata. Riprova a inquadrare il codice dal telefono.": "✅ Firewall-Regel erstellt. Scanne den Code erneut mit dem Telefon.",
+ "La regola non è stata creata (richiesta annullata o permessi mancanti). Puoi chiedere all'IT di consentire ad Argo la porta {porta} TCP in entrata sulle reti private.": "Die Regel wurde nicht erstellt (Anfrage abgebrochen oder fehlende Rechte). Bitte die IT, für Argo eingehend TCP-Port {porta} in privaten Netzwerken freizugeben.",
+ "Ponte spento: si accende quando colleghi un telefono.": "Brücke aus: sie startet, wenn du ein Telefon verbindest.",
+ "Scollega questo telefono": "Dieses Telefon trennen",
+ "🔒 Ponte attivo in rete locale (porta {porta}) · 1 telefono collegato · cifrato, nessun cloud": "🔒 Brücke im lokalen Netz aktiv (Port {porta}) · 1 Telefon verbunden · verschlüsselt, keine Cloud",
+ "🔒 Ponte attivo in rete locale (porta {porta}) · {n} telefoni collegati · cifrato, nessun cloud": "🔒 Brücke im lokalen Netz aktiv (Port {porta}) · {n} Telefone verbunden · verschlüsselt, keine Cloud",
+ "📱 Incontro ricevuto dal telefono: {testo}": "📱 Termin vom Telefon empfangen: {testo}",
+ "Nessun telefono collegato": "Kein Telefon verbunden"
 }
