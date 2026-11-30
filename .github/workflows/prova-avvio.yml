@@ -42,7 +42,9 @@ jobs:
       - name: Traduzioni (inglese, spagnolo, tedesco)
         run: python strumenti/controlla_traduzioni.py --severo
       - name: Coda delle azioni CRM (Taccuino Plus, Dynamics finto)
-        run: python strumenti/prova_azioni_crm.py
+        run: |
+          pip install --quiet numpy
+          python strumenti/prova_azioni_crm.py
 
   avvio:
     name: Avvio su ${{ matrix.nome }}
