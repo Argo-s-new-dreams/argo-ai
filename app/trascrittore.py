@@ -13,7 +13,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-VERSIONE = "20261130.1255"
+VERSIONE = "20261130.1331"
 import diagnostica  # noqa: E402  per primo: così finiscono nel registro anche gli errori negli import qui sotto
 if __name__ == "__main__":
     diagnostica.inizia(VERSIONE)
@@ -1076,8 +1076,8 @@ class Finestra(QMainWindow):
         self.b_marca = m.addAction(tr('🎧  Segnando dove parla in una registrazione'))
         self.b_nuova_voce.setMenu(m)
         bar.addWidget(self.b_nuova_voce)
-        self.b_iphone = QPushButton(tr('📱 Per iPhone…'))
-        self.b_iphone.setToolTip(tr('Esporta le voci scelte per Argo per iPhone (file .argovoci da passare con AirDrop)'))
+        self.b_iphone = QPushButton(tr('📱 Per telefono…'))
+        self.b_iphone.setToolTip(tr('Sceglie le voci che Argo sul telefono (iPhone o Android) riconosce negli incontri; arrivano col Ponte. Su iPhone anche come file .argovoci da passare con AirDrop.'))
         bar.addWidget(self.b_iphone)
         bar.addStretch()
         self.b_camp = QPushButton(tr('Aggiungi campione…'))
@@ -1318,11 +1318,11 @@ class Finestra(QMainWindow):
     def esporta_voci_iphone(self):
         """Anagrafe → Argo per iPhone: scelta delle persone, conferma del consenso, file .argovoci."""
         if not core.riconoscimento_attivo():
-            QMessageBox.information(self, tr('Voci per iPhone'), tr('Attiva prima il riconoscimento delle voci.'))
+            QMessageBox.information(self, tr('Voci per il telefono'), tr('Attiva prima il riconoscimento delle voci.'))
             return
         voci = [n for n, _ in core.elenco_voci() if core.consenso(n) is not None]
         if not voci:
-            QMessageBox.information(self, tr('Voci per iPhone'), tr('Nessuna voce con il consenso registrato.'))
+            QMessageBox.information(self, tr('Voci per il telefono'), tr('Nessuna voce con il consenso registrato.'))
             return
         imp = core.carica_impostazioni()
         dlg = voci_strumenti.EsportaIphoneDialog(voci, imp.get("voci_iphone"), self)
@@ -1335,11 +1335,11 @@ class Finestra(QMainWindow):
         if ponte.dispositivi():
             # Con il Ponte l'iPhone scarica da solo la scelta; il file serve solo per altre vie (AirDrop).
             r = QMessageBox.question(
-                self, tr('Voci per iPhone'),
-                tr("Fatto: l'iPhone collegato riceverà {n} voci alla prossima sincronizzazione.\n\nVuoi anche un file .argovoci da passare con AirDrop?", n=n),
+                self, tr('Voci per il telefono'),
+                tr("Fatto: i telefoni collegati riceveranno {n} voci alla prossima sincronizzazione.\n\nVuoi anche un file .argovoci da passare con AirDrop a un iPhone?", n=n),
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
             if r != QMessageBox.Yes:
-                self.stato_voci.setText(tr("{n} voci pronte per l'iPhone (Ponte).", n=n))
+                self.stato_voci.setText(tr("{n} voci pronte per i telefoni (Ponte).", n=n))
                 return
         predefinito = str(Path.home() / "Desktop" / ("anagrafe" + core.ESTENSIONE_IPHONE))
         f, _ = QFileDialog.getSaveFileName(self, tr("Salva l'anagrafe per iPhone"), predefinito,

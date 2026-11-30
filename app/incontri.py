@@ -410,7 +410,7 @@ class DialogoAbbina(QDialog):
         self.ponte = ponte
         self.setWindowTitle(tr('Collega un telefono'))
         lay = QVBoxLayout(self)
-        testo = QLabel(tr('Sul telefono (iPhone o Android) apri <b>Argo › Impostazioni › Argo sul computer › Collega</b> e inquadra il codice.<br>Il codice vale 5 minuti e una sola volta. Telefono e computer devono essere sulla stessa rete.'))
+        testo = QLabel(tr('Sul telefono (iPhone o Android) apri <b>Argo › Impostazioni › Argo sul computer › Collega</b> e inquadra il codice.<br>Il codice vale 5 minuti e una sola volta. Telefono e computer devono essere sulla stessa rete.<br>Android: se il telefono non riesce a raggiungere il computer (firewall), lascia aperta questa finestra: è Argo a cercare il telefono in rete.'))
         testo.setWordWrap(True)
         lay.addWidget(testo)
         self.qr = QLabel()
@@ -746,7 +746,18 @@ class SchedaIncontri(QWidget):
             azione.triggered.connect(lambda _c=False, i=d["id"], nome=d["nome"]: self._scollega(i, nome))
         if not pt.dispositivi():
             m.addAction(tr('Nessun telefono collegato')).setEnabled(False)
+        elif any(d.get("telefono") for d in pt.dispositivi()):
+            m.addSeparator()
+            cerca = m.addAction(tr('🔍 Cerca i telefoni adesso'))
+            cerca.setToolTip(tr('Per i telefoni Android: il computer va a prendere gli incontri, utile se il firewall blocca le connessioni dal telefono. Prova anche gli indirizzi della rete locale.'))
+            cerca.triggered.connect(self._cerca_telefoni)
         self.b_dispositivi.setMenu(m)
+
+    def _cerca_telefoni(self):
+        if not self.ponte.attivo and not self._avvia_ponte():
+            return
+        self.ponte.inverso.adesso(scansione=True)
+        self.finestra.statusBar().showMessage(tr('🔍 Cerco i telefoni in rete locale: gli incontri pronti arrivano qui da soli.'), 8000)
 
     def _scollega(self, id_dispositivo, nome):
         if QMessageBox.question(self, tr('Scollega'), tr('Scollegare {nome}? Non potrà più inviare incontri finché non lo ricolleghi.', nome=nome)) == QMessageBox.Yes:
@@ -759,6 +770,7 @@ class SchedaIncontri(QWidget):
         self.dialogo = DialogoAbbina(self.ponte, self)
         self.dialogo.exec()
         self.dialogo = None
+        self.ponte.inverso.fine_abbinamento()
         self.ponte.consuma_codice()
         self._aggiorna_stato_ponte()
 

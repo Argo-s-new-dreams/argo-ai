@@ -33,3 +33,17 @@ Al primo avvio del Ponte macOS (o Windows) può chiedere di consentire le connes
 
 Il Ponte ascolta in TCP sulla porta scelta (predefinita 47321) e annuncia il servizio in mDNS (UDP 5353). Windows blocca le connessioni in entrata quando la rete è classificata **Pubblica** e, in generale, quando manca una regola. La finestra del QR esegue `diagnosi_windows()` (PowerShell `Get-NetConnectionProfile` e `Get-NetFirewallRule`) e, su richiesta dell'utente, `apri_firewall_windows()` crea con elevazione UAC la regola «Argo Ponte (rete locale)» per TCP sulla porta del Ponte e UDP 5353, **solo profili Private e Domain**. Argo non cambia da solo il tipo di rete: lo indica all'utente.
 
+## Ponte inverso (Android dalla 0.5.0)
+
+Quando il computer non accetta connessioni in entrata, è lui a cercare il telefono. Dettagli in `app/ponte_inverso.py`.
+
+| Aspetto | Come funziona |
+|---|---|
+| Server sul telefono | Solo con Argo in primo piano: HTTPS sulla porta 47322 (o libera), annuncio DNS-SD `_argotelefono._tcp` con `id` e `attesa` nel TXT |
+| Identità del telefono | Certificato EC P-256 generato nel Keystore di Android (chiave non esportabile); il computer lo riconosce per impronta SHA-256, ricevuta all'abbinamento (campo `telefono` di `/v1/abbina`) |
+| Identità del computer verso il telefono | `Authorization: Bearer <sha256 del segreto del Ponte>`, cioè ciò che il computer conserva |
+| Abbinamento senza connessioni in entrata | Il telefono che ha inquadrato il QR ma non raggiunge il computer resta in attesa 5 minuti. Il computer (finestra del QR aperta) gli manda `HMAC-SHA256(codice del QR, impronta del certificato che vede)`, l'impronta del proprio certificato (deve essere quella del QR) e un segreto nuovo. Il codice non viaggia mai; la prova vale solo per quel certificato, quindi chi si mette in mezzo non può riusarla |
+| Ricerca | DNS-SD (risposte unicast alle domande del computer) + indirizzi dell'ultimo contatto; su richiesta (*Cerca i telefoni adesso*) anche la /24 della rete locale sulla porta del telefono. L'indirizzo serve solo a trovarlo: decide il certificato |
+| Cosa passa | Incontri pronti (pacchetto `argo.sessione`, come col Ponte normale) verso il computer; anagrafe voci (`argo.voci`) verso il telefono |
+| Prova | `strumenti/prova_ponte_inverso.py`: telefono finto con lo stesso protocollo, codice sbagliato rifiutato, certificato diverso ignorato |
+

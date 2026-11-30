@@ -1,4 +1,6 @@
-"""ponte.py - Ponte Argo: canale cifrato tra Argo desktop e Argo per iPhone, in rete locale.
+"""ponte.py - Ponte Argo: canale cifrato tra Argo desktop e Argo sul telefono (iPhone e Android), in rete locale.
+
+Ponte inverso (il computer va a prendere gli incontri sul telefono Android): vedi ponte_inverso.py.
 
 Come funziona
 - Argo desktop apre un piccolo server HTTPS sulla rete locale (solo mentre Argo è aperto).
@@ -152,20 +154,41 @@ def _hash(segreto):
     return hashlib.sha256(segreto.encode("utf-8")).hexdigest()
 
 
-def _registra_dispositivo(nome):
-    segreto = secrets.token_urlsafe(32)
+def _telefono_valido(t, ip=None):
+    """Dati del server del telefono (Ponte inverso, Android dalla 0.5.0), ripuliti; None se assenti o strani."""
+    if not isinstance(t, dict):
+        return None
+    impronta, porta = str(t.get("impronta", "")), t.get("porta")
+    if len(impronta) != 43 or not isinstance(porta, int) or not 0 < porta < 65536:
+        return None
+    indirizzi = [ip] if ip else [str(h) for h in t.get("indirizzi", [])][:6]
+    return {"id": str(t.get("id", ""))[:64], "impronta": impronta, "porta": porta, "indirizzi": indirizzi}
+
+
+def _registra_dispositivo(nome, telefono=None, segreto=None):
+    segreto = segreto or secrets.token_urlsafe(32)
     s = core.carica_impostazioni()
     elenco = s.get("ponte_dispositivi", [])
-    elenco.append({
+    voce = {
         "id": str(uuid.uuid4()),
-        "nome": nome[:60] or "iPhone",
+        "nome": nome[:60] or "Telefono",
         "hash": _hash(segreto),
         "aggiunto": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "ultimo_contatto": None,
-    })
+    }
+    if telefono:
+        voce["telefono"] = telefono
+        # Lo stesso telefono abbinato di nuovo sostituisce il vecchio abbinamento
+        elenco = [d for d in elenco if not (telefono.get("id") and (d.get("telefono") or {}).get("id") == telefono["id"])]
+    elenco.append(voce)
     s["ponte_dispositivi"] = elenco
     core.salva_impostazioni(s)
     return segreto
+
+
+def registra_dispositivo_inverso(nome, segreto, telefono):
+    """Abbinamento completato dal computer verso il telefono (Ponte inverso)."""
+    return _registra_dispositivo(nome, _telefono_valido(telefono), segreto)
 
 
 def scollega(id_dispositivo):
@@ -184,11 +207,15 @@ def _autenticato(intestazione):
     return None
 
 
-def _segna_contatto(id_dispositivo):
+def _segna_contatto(id_dispositivo, ip=None):
     s = core.carica_impostazioni()
     for d in s.get("ponte_dispositivi", []):
         if d["id"] == id_dispositivo:
             d["ultimo_contatto"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+            t = d.get("telefono")
+            if ip and isinstance(t, dict):
+                # L'ultimo indirizzo da cui ha scritto il telefono: il primo da provare col Ponte inverso
+                t["indirizzi"] = ([ip] + [h for h in t.get("indirizzi", []) if h != ip])[:6]
     core.salva_impostazioni(s)
 
 
@@ -306,10 +333,10 @@ class _Gestore(BaseHTTPRequestHandler):
             if not core.riconoscimento_attivo():
                 # L'iPhone (dalla 0.6.4) a questa risposta elimina l'anagrafe che aveva scaricato
                 return self._json(404, {"errore": "Riconoscimento delle voci spento sul computer: "
-                                                  "l'iPhone non usa più le voci."})
+                                                  "il telefono non usa più le voci."})
             scelte = core.carica_impostazioni().get("voci_iphone") or []
             if not scelte:
-                return self._json(404, {"errore": "Nessuna voce scelta: Argo › Voci › 📱 Per iPhone…"})
+                return self._json(404, {"errore": "Nessuna voce scelta: Argo › Voci › 📱 Per telefono…"})
             try:
                 with tempfile.TemporaryDirectory() as t:
                     p, _n = core.esporta_per_iphone(Path(t) / "anagrafe", scelte)
@@ -333,7 +360,8 @@ class _Gestore(BaseHTTPRequestHandler):
                 richiesta = json.loads(self.rfile.read(lunghezza).decode("utf-8"))
                 if not ponte.codice_valido(richiesta.get("codice", "")):
                     return self._json(403, {"errore": "Codice scaduto o non valido: rigenera il QR su Argo"})
-                segreto = _registra_dispositivo(str(richiesta.get("nome", "iPhone")))
+                segreto = _registra_dispositivo(str(richiesta.get("nome", "iPhone")),
+                                                _telefono_valido(richiesta.get("telefono"), self.client_address[0]))
                 ponte.consuma_codice()
                 id_desktop, nome = identita()
                 ponte.notifica("abbinato", str(richiesta.get("nome", "iPhone")))
@@ -342,7 +370,7 @@ class _Gestore(BaseHTTPRequestHandler):
             dispositivo = _autenticato(self.headers.get("Authorization"))
             if not dispositivo:
                 return self._json(401, {"errore": "Dispositivo non abbinato"})
-            _segna_contatto(dispositivo["id"])
+            _segna_contatto(dispositivo["id"], self.client_address[0])
 
             if self.path == "/v1/incontri":
                 lunghezza = self._corpo(MASSIMO_PACCHETTO)
@@ -379,6 +407,8 @@ class Ponte:
         self.porta = None
         self._bonjour = None
         self._zeroconf = None
+        import ponte_inverso  # qui per evitare l'import circolare
+        self.inverso = ponte_inverso.Raccoglitore(self)
 
     @property
     def attivo(self):
@@ -400,6 +430,7 @@ class Ponte:
         self._thread = threading.Thread(target=self._server.serve_forever, name="argo-ponte", daemon=True)
         self._thread.start()
         self._annuncia()
+        self.inverso.avvia()
         return self.porta
 
     def _annuncia(self):
@@ -453,6 +484,7 @@ class Ponte:
             return False
 
     def ferma(self):
+        self.inverso.ferma()
         if self._zeroconf:
             zc, info = self._zeroconf
             try:
@@ -479,6 +511,12 @@ class Ponte:
             self._scadenza = time.time() + DURATA_CODICE
             return self._codice
 
+    def _codice_e_ricerca(self):
+        """Nuovo codice per il QR; intanto si cercano anche i telefoni che non riescono a raggiungerci (Ponte inverso)."""
+        codice = self.nuovo_codice()
+        self.inverso.cerca_abbinamento(codice)
+        return codice
+
     def codice_valido(self, codice):
         with self._blocco:
             return bool(self._codice) and time.time() < self._scadenza and hmac.compare_digest(self._codice, codice)
@@ -497,7 +535,7 @@ class Ponte:
         impronta = base64.urlsafe_b64encode(bytes.fromhex(assicura_certificato())).decode("ascii").rstrip("=")
         dati = {
             "v": VERSIONE_PROTOCOLLO, "n": nome[:40], "p": self.porta,
-            "h": indirizzi_locali(), "f": impronta, "c": self.nuovo_codice(), "i": _id,
+            "h": indirizzi_locali(), "f": impronta, "c": self._codice_e_ricerca(), "i": _id,
         }
         return "argo-ponte:" + json.dumps(dati, separators=(",", ":"), ensure_ascii=False)
 

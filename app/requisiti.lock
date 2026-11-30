@@ -1079,7 +1079,7 @@ idna==3.20 \
     #   -c strumenti/ambiente-riferimento.txt
     #   requests
     #   yarl
-ifaddr==0.2.0 ; sys_platform != 'darwin' \
+ifaddr==0.2.0 \
     --hash=sha256:085e0305cfe6f16ab12d72e2024030f5d52674afad6911bb1eee207177b8a748 \
     --hash=sha256:cc0cbfcaabf765d44595825fb96a99bb12c79716b73b44330ea38ee2b0c4aed4
     # via zeroconf
@@ -3535,7 +3535,7 @@ yarl==1.25.1 \
     # via
     #   -c strumenti/ambiente-riferimento.txt
     #   aiohttp
-zeroconf==0.154.0 ; sys_platform != 'darwin' \
+zeroconf==0.154.0 \
     --hash=sha256:02d19c8f609014eb05ec6fa9bc0fad66c0797400d1d75e5c5f5be712e7ab06ac \
     --hash=sha256:039509dddf6f54cab9d5029da6577218875ea66215f8cc54eb3bd4c70c9df5b4 \
     --hash=sha256:160fc8c319bbd990b43582ed944871fbd4097921f5767ef184d4ad1db4c823f0 \

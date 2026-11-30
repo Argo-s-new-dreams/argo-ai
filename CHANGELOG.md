@@ -2,6 +2,13 @@
 
 Le versioni hanno il formato `AAAAMMGG.HHMM` (ora di Roma). Il manuale completo è in [docs/MANUALE.md](docs/MANUALE.md).
 
+## 20261130.1331: Ponte inverso e voci note anche su Android
+- **Ponte inverso** per i PC dove il firewall blocca il telefono e l'utente non è amministratore: con Argo per Android 0.5.0 aperto, è il computer a cercare il telefono in rete locale e a prendere gli incontri pronti. Servono solo connessioni in uscita dal PC, che di solito il firewall lascia passare.
+- **Abbinamento anche senza connessioni in entrata**: se il telefono non raggiunge il computer, resta in attesa; lascia aperta la finestra del QR e Argo lo trova e completa il collegamento. Il codice del QR non viaggia mai: il computer manda una prova legata al certificato di quel telefono.
+- **🔍 Cerca i telefoni adesso** (menu *Telefoni collegati*): se la ricerca automatica non basta, prova anche gli indirizzi della rete locale.
+- **Voci › 📱 Per telefono…** (prima «Per iPhone»): le voci scelte arrivano anche ad Android, che ora divide le voci e chiama per nome le persone riconosciute, tutto sul telefono.
+- Nuova prova automatica del Ponte inverso con un telefono finto (`strumenti/prova_ponte_inverso.py`), anche in CI.
+
 ## 20261130.1255: il telefono Android si collega come l'iPhone, anche a Windows
 - **Collega telefono…** (prima «Collega iPhone…»): lo stesso QR vale per iPhone e per **Argo per Android dalla 0.5.0**. Gli incontri registrati su Android arrivano da soli negli Incontri, come quelli dell'iPhone.
 - **Windows ritrova il telefono senza Bonjour**: Argo annuncia da solo il Ponte in rete locale (libreria `zeroconf`), così il telefono lo ritrova anche se il PC cambia indirizzo. Prima serviva installare Bonjour di Apple.

@@ -1164,5 +1164,18 @@
  "🔒 Ponte attivo in rete locale (porta {porta}) · 1 telefono collegato · cifrato, nessun cloud": "🔒 Puente activo en la red local (puerto {porta}) · 1 teléfono conectado · cifrado, sin nube",
  "🔒 Ponte attivo in rete locale (porta {porta}) · {n} telefoni collegati · cifrato, nessun cloud": "🔒 Puente activo en la red local (puerto {porta}) · {n} teléfonos conectados · cifrado, sin nube",
  "📱 Incontro ricevuto dal telefono: {testo}": "📱 Reunión recibida del teléfono: {testo}",
- "Nessun telefono collegato": "Ningún teléfono conectado"
+ "Nessun telefono collegato": "Ningún teléfono conectado",
+ "Sul telefono (iPhone o Android) apri <b>Argo › Impostazioni › Argo sul computer › Collega</b> e inquadra il codice.<br>Il codice vale 5 minuti e una sola volta. Telefono e computer devono essere sulla stessa rete.<br>Android: se il telefono non riesce a raggiungere il computer (firewall), lascia aperta questa finestra: è Argo a cercare il telefono in rete.": "En el teléfono (iPhone o Android) abre <b>Argo › Ajustes › Argo en el ordenador › Conectar</b> y escanea el código.<br>El código vale 5 minutos y una sola vez. El teléfono y el ordenador deben estar en la misma red.<br>Android: si el teléfono no llega al ordenador (firewall), deja abierta esta ventana: es Argo quien busca el teléfono en la red.",
+ "🔍 Cerco i telefoni in rete locale: gli incontri pronti arrivano qui da soli.": "🔍 Busco los teléfonos en la red local: las reuniones listas llegarán aquí solas.",
+ "🔍 Cerca i telefoni adesso": "🔍 Buscar los teléfonos ahora",
+ "Per i telefoni Android: il computer va a prendere gli incontri, utile se il firewall blocca le connessioni dal telefono. Prova anche gli indirizzi della rete locale.": "Para teléfonos Android: el ordenador va a recoger las reuniones, útil si el firewall bloquea las conexiones del teléfono. Prueba también las direcciones de la red local.",
+ "📱 Per telefono…": "📱 Para teléfono…",
+ "Sceglie le voci che Argo sul telefono (iPhone o Android) riconosce negli incontri; arrivano col Ponte. Su iPhone anche come file .argovoci da passare con AirDrop.": "Elige las voces que Argo en el teléfono (iPhone o Android) reconoce en las reuniones; llegan por el Puente. En iPhone también como archivo .argovoci para pasar con AirDrop.",
+ "Voci per il telefono": "Voces para el teléfono",
+ "Fatto: i telefoni collegati riceveranno {n} voci alla prossima sincronizzazione.\n\nVuoi anche un file .argovoci da passare con AirDrop a un iPhone?": "Hecho: los teléfonos conectados recibirán {n} voces en la próxima sincronización.\n\n¿Quieres también un archivo .argovoci para pasar con AirDrop a un iPhone?",
+ "{n} voci pronte per i telefoni (Ponte).": "{n} voces listas para los teléfonos (Puente).",
+ "Voci per Argo sul telefono": "Voces para Argo en el teléfono",
+ "Scegli le persone che il telefono (iPhone o Android) deve riconoscere negli incontri. Porta solo quelle che ti servono davvero: il telefono viaggia con te.": "Elige las personas que el teléfono (iPhone o Android) debe reconocer en las reuniones. Lleva solo las que realmente necesitas: el teléfono viaja contigo.",
+ "Le persone scelte sanno che la loro impronta vocale sarà usata anche sul mio telefono e hanno dato il consenso esplicito": "Las personas elegidas saben que su huella vocal se usará también en mi teléfono y han dado su consentimiento explícito",
+ "Sul telefono le impronte restano cifrate dal sistema e non finiscono mai nei pacchetti esportati. Una nuova esportazione sostituisce quella precedente.": "En el teléfono las huellas quedan cifradas por el sistema y nunca van en los paquetes exportados. Una nueva exportación sustituye a la anterior."
 }

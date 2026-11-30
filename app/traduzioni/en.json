@@ -1164,5 +1164,18 @@
  "🔒 Ponte attivo in rete locale (porta {porta}) · 1 telefono collegato · cifrato, nessun cloud": "🔒 Bridge active on the local network (port {porta}) · 1 phone connected · encrypted, no cloud",
  "🔒 Ponte attivo in rete locale (porta {porta}) · {n} telefoni collegati · cifrato, nessun cloud": "🔒 Bridge active on the local network (port {porta}) · {n} phones connected · encrypted, no cloud",
  "📱 Incontro ricevuto dal telefono: {testo}": "📱 Meeting received from the phone: {testo}",
- "Nessun telefono collegato": "No phone connected"
+ "Nessun telefono collegato": "No phone connected",
+ "Sul telefono (iPhone o Android) apri <b>Argo › Impostazioni › Argo sul computer › Collega</b> e inquadra il codice.<br>Il codice vale 5 minuti e una sola volta. Telefono e computer devono essere sulla stessa rete.<br>Android: se il telefono non riesce a raggiungere il computer (firewall), lascia aperta questa finestra: è Argo a cercare il telefono in rete.": "On your phone (iPhone or Android) open <b>Argo › Settings › Argo on the computer › Connect</b> and scan the code.<br>The code is valid for 5 minutes and only once. Phone and computer must be on the same network.<br>Android: if the phone cannot reach the computer (firewall), keep this window open: Argo looks for the phone on the network.",
+ "🔍 Cerco i telefoni in rete locale: gli incontri pronti arrivano qui da soli.": "🔍 Looking for phones on the local network: ready meetings will arrive here by themselves.",
+ "🔍 Cerca i telefoni adesso": "🔍 Look for phones now",
+ "Per i telefoni Android: il computer va a prendere gli incontri, utile se il firewall blocca le connessioni dal telefono. Prova anche gli indirizzi della rete locale.": "For Android phones: the computer fetches the meetings, useful if the firewall blocks connections from the phone. It also tries the addresses of the local network.",
+ "📱 Per telefono…": "📱 For phone…",
+ "Sceglie le voci che Argo sul telefono (iPhone o Android) riconosce negli incontri; arrivano col Ponte. Su iPhone anche come file .argovoci da passare con AirDrop.": "Chooses the voices Argo on the phone (iPhone or Android) recognises in meetings; they arrive via the Bridge. On iPhone also as an .argovoci file to send with AirDrop.",
+ "Voci per il telefono": "Voices for the phone",
+ "Fatto: i telefoni collegati riceveranno {n} voci alla prossima sincronizzazione.\n\nVuoi anche un file .argovoci da passare con AirDrop a un iPhone?": "Done: connected phones will receive {n} voices at the next sync.\n\nDo you also want an .argovoci file to send to an iPhone with AirDrop?",
+ "{n} voci pronte per i telefoni (Ponte).": "{n} voices ready for the phones (Bridge).",
+ "Voci per Argo sul telefono": "Voices for Argo on the phone",
+ "Scegli le persone che il telefono (iPhone o Android) deve riconoscere negli incontri. Porta solo quelle che ti servono davvero: il telefono viaggia con te.": "Choose the people the phone (iPhone or Android) should recognise in meetings. Take only those you really need: the phone travels with you.",
+ "Le persone scelte sanno che la loro impronta vocale sarà usata anche sul mio telefono e hanno dato il consenso esplicito": "The chosen people know their voiceprint will also be used on my phone and have given explicit consent",
+ "Sul telefono le impronte restano cifrate dal sistema e non finiscono mai nei pacchetti esportati. Una nuova esportazione sostituisce quella precedente.": "On the phone, voiceprints stay encrypted by the system and never go into exported packages. A new export replaces the previous one."
 }
