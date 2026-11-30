@@ -2,6 +2,12 @@
 
 Le versioni hanno il formato `AAAAMMGG.HHMM` (ora di Roma). Il manuale completo è in [docs/MANUALE.md](docs/MANUALE.md).
 
+## 20261130.1337: riserva OneDrive per gli incontri dal telefono
+- **☁️ Riserva OneDrive** (menu *Telefoni collegati*): quando telefono Android e computer non si vedono in rete locale (cliente, hotel, 4G), il telefono lascia gli incontri nella cartella di Argo sul tuo OneDrive e il computer li prende ogni minuto, li importa e li cancella.
+- I file sono **cifrati** (AES-256-GCM) con una chiave che conoscono solo il computer e il telefono abbinati: OneDrive vede dati illeggibili. Argo usa solo la sua cartella (permesso *Files.ReadWrite.AppFolder*). Le **impronte vocali non passano mai** da OneDrive.
+- Il telefono accede con un codice su microsoft.com/devicelogin, con lo stesso account del computer; tenant e app arrivano dal QR. Nella registrazione dell'app su Entra serve «Allow public client flows»; in alcune aziende il permesso lo approva l'IT.
+- La prova automatica del Ponte copre anche la riserva OneDrive (file cifrato importato e cancellato, file altrui lasciato stare).
+
 ## 20261130.1331: Ponte inverso e voci note anche su Android
 - **Ponte inverso** per i PC dove il firewall blocca il telefono e l'utente non è amministratore: con Argo per Android 0.5.0 aperto, è il computer a cercare il telefono in rete locale e a prendere gli incontri pronti. Servono solo connessioni in uscita dal PC, che di solito il firewall lascia passare.
 - **Abbinamento anche senza connessioni in entrata**: se il telefono non raggiunge il computer, resta in attesa; lascia aperta la finestra del QR e Argo lo trova e completa il collegamento. Il codice del QR non viaggia mai: il computer manda una prova legata al certificato di quel telefono.

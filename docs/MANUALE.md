@@ -593,8 +593,9 @@ La pagina **Incontri** raccoglie ciò che registri con **Argo per iPhone** o **A
    - **rete Pubblica**: Windows blocca le connessioni in entrata. Se è la rete di casa o dell'ufficio, impostala come *Privata* (il link porta alle Impostazioni di rete);
    - **regola del firewall mancante**: il pulsante **🛡 Consenti al telefono di raggiungere Argo** crea la regola «Argo Ponte (rete locale)» (porta del Ponte e ricerca in rete locale, solo reti private e di dominio). Windows chiede la conferma dell'amministratore; sui PC aziendali senza diritti di amministratore chiedi all'IT di aprire quella porta TCP in entrata.
 6. **PC senza diritti di amministratore (Android)**: se il firewall non lascia entrare il telefono, non serve aprirlo. Con **Argo per Android 0.5.0** aperto sul telefono, è il computer a cercarlo in rete e a prendere gli incontri pronti (*Ponte inverso*), di solito entro mezzo minuto. Anche l'abbinamento funziona così: se il telefono dice che il computer non accetta connessioni, lascia aperta la finestra del QR e aspetta. Se il telefono non viene trovato, usa **Telefoni collegati ▾ › 🔍 Cerca i telefoni adesso**. Per l'iPhone serve ancora che il telefono raggiunga il computer.
-7. **Telefoni collegati ▾** mostra i dispositivi e l'ultimo contatto; da lì li scolleghi.
-8. **Importa pacchetto…** accetta anche i `.zip` arrivati per AirDrop o mail.
+7. **Lontano dal computer (Android)**: con **Telefoni collegati ▾ › ☁️ Attiva la riserva OneDrive…** (serve Microsoft 365 nelle Impostazioni), quando telefono e computer non si vedono in rete il telefono lascia gli incontri, cifrati, nella cartella di Argo sul tuo OneDrive; il computer li prende ogni minuto e li cancella. Dopo averla attivata ricollega il telefono con il QR, poi sul telefono *Impostazioni › Argo sul computer › Riserva OneDrive › Accedi a Microsoft*: il telefono mostra un codice da inserire su microsoft.com/devicelogin, con lo stesso account del computer. Le impronte vocali non passano mai da OneDrive.
+8. **Telefoni collegati ▾** mostra i dispositivi e l'ultimo contatto; da lì li scolleghi.
+9. **Importa pacchetto…** accetta anche i `.zip` arrivati per AirDrop o mail.
 
 Le voci note per riconoscere chi parla si scelgono in **Voci › 📱 Per telefono…** e arrivano con il Ponte sia all'iPhone sia ad Android (dalla 0.5.0), che riconoscono le persone sul telefono.
 

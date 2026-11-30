@@ -252,6 +252,7 @@ class Raccoglitore:
 
     def _ciclo(self):
         ultima_scansione = 0
+        ultimo_onedrive = 0
         while not self._ferma.is_set():
             try:
                 if self._attesa and self.ponte.codice_valido(self._attesa):
@@ -270,11 +271,21 @@ class Raccoglitore:
                 for d in pt.dispositivi():
                     if isinstance(d.get("telefono"), dict):
                         self._raccogli(d, extra)
+                if time.time() - ultimo_onedrive > 60:
+                    ultimo_onedrive = time.time()
+                    self._onedrive()
             except Exception:
                 pass  # la raccolta non deve mai fermare Argo; si riprova al prossimo giro
             attesa = 3 if self._attesa else INTERVALLO
             self._sveglia.wait(attesa)
             self._sveglia.clear()
+
+    def _onedrive(self):
+        try:
+            import ponte_onedrive
+            ponte_onedrive.giro(self.ponte.notifica)
+        except Exception as e:  # rete, permessi: si riprova al prossimo minuto
+            self.ultimo_errore_onedrive = str(e)
 
     # -- abbinamento inverso
     def _abbina(self, telefono, codice):

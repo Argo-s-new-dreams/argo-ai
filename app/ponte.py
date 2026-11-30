@@ -145,6 +145,15 @@ def indirizzi_locali():
     return privati[:3] + [nome_mdns()]
 
 
+def _dati_onedrive():
+    """Tenant e client per la riserva OneDrive del telefono (se attiva), altrimenti niente."""
+    try:
+        import ponte_onedrive
+        return ponte_onedrive.dati_qr()
+    except Exception:
+        return {}
+
+
 # ---------------------------------------------------------------- dispositivi abbinati
 def dispositivi():
     return core.carica_impostazioni().get("ponte_dispositivi", [])
@@ -536,6 +545,7 @@ class Ponte:
         dati = {
             "v": VERSIONE_PROTOCOLLO, "n": nome[:40], "p": self.porta,
             "h": indirizzi_locali(), "f": impronta, "c": self._codice_e_ricerca(), "i": _id,
+            **_dati_onedrive(),
         }
         return "argo-ponte:" + json.dumps(dati, separators=(",", ":"), ensure_ascii=False)
 

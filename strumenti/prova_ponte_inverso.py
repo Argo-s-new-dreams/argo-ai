@@ -208,9 +208,37 @@ def main():
         time.sleep(3)
         assert not (pt.INCONTRI / nuovo).exists(), "importato un incontro da un certificato diverso"
         print("✓ certificato diverso da quello abbinato: nessun dato scambiato")
+        prova_onedrive(giusto, disp[0])
     finally:
         ponte.ferma()
     print("tutte le prove passate")
+
+
+def prova_onedrive(telefono, dispositivo):
+    """Riserva OneDrive con Graph simulato: il computer decifra, importa e cancella; un file altrui resta lì."""
+    import m365
+    import ponte_onedrive as po
+    po.imposta(True)
+    m365.configurato = lambda: True
+    m365.account = lambda: "prova@esempio.it"
+    id_incontro = str(uuid.uuid4())
+    base = f"argo-ponte/{telefono.id}/incontri"
+    buono = f"{base}/{id_incontro}.argo"
+    # Cifrato «dal telefono» con l'hash del segreto, come OneDriveTelefono.cifra
+    cartella = {
+        f"{id_incontro}.argo": po.cifra(pacchetto(id_incontro), dispositivo["hash"], buono),
+        "altrui.argo": po.cifra(pacchetto(str(uuid.uuid4())), "00" * 32, f"{base}/altrui.argo"),
+    }
+    cancellati = []
+    po.elenco = lambda c: [{"name": n, "@microsoft.graph.downloadUrl": n} for n in cartella] if c == base else []
+    po.scarica = lambda voce: cartella[voce["@microsoft.graph.downloadUrl"]]
+    po.elimina = lambda percorso: cancellati.append(percorso)
+    cartella = dict(reversed(list(cartella.items())))  # il file altrui per primo: non deve fermare gli altri
+    arrivati = po.giro()
+    assert arrivati == 1 and (pt.INCONTRI / id_incontro / "sessione.json").exists(), "incontro da OneDrive non importato"
+    assert buono in cancellati, "incontro importato ma non cancellato da OneDrive"
+    assert f"{base}/altrui.argo" not in cancellati, "cancellato un file che non si sa decifrare"
+    print("✓ riserva OneDrive: incontro cifrato importato e cancellato, file altrui lasciato stare")
 
 
 if __name__ == "__main__":

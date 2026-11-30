@@ -47,3 +47,16 @@ Quando il computer non accetta connessioni in entrata, è lui a cercare il telef
 | Cosa passa | Incontri pronti (pacchetto `argo.sessione`, come col Ponte normale) verso il computer; anagrafe voci (`argo.voci`) verso il telefono |
 | Prova | `strumenti/prova_ponte_inverso.py`: telefono finto con lo stesso protocollo, codice sbagliato rifiutato, certificato diverso ignorato |
 
+## Riserva OneDrive (Android dalla 0.5.0)
+
+Quando telefono e computer non si vedono in rete locale. Dettagli in `app/ponte_onedrive.py` e `OneDriveTelefono.kt`.
+
+| Aspetto | Come funziona |
+|---|---|
+| Dove | Cartella dell'app su OneDrive dell'utente (`/me/drive/special/approot`), permesso delegato `Files.ReadWrite.AppFolder`: Argo non vede il resto di OneDrive |
+| Accesso del telefono | Codice dispositivo di Microsoft Entra (niente librerie né redirect URI). Tenant e client dell'app arrivano nel QR (`t`, `a`), solo se la riserva è attiva sul computer. Nella registrazione dell'app: «Allow public client flows» |
+| File | `argo-ponte/<id telefono>/incontri/<id incontro>.argo`; il computer li importa ogni minuto e li cancella. Fino a 4 MB caricamento diretto, oltre a blocchi (upload session) |
+| Cifratura | AES-256-GCM, chiave = SHA-256(«argo-ponte-onedrive-v1» ‖ hash del segreto del Ponte), percorso come dato autenticato; formato `ARGO1` + nonce 12 byte + testo cifrato con tag. Microsoft vede solo dati illeggibili |
+| Cosa non passa | Impronte vocali (dati biometrici): solo Ponte in rete locale |
+| Registro uscite | La riserva è una scelta dell'utente; il telefono non usa altri servizi cloud |
+

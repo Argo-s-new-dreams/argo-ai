@@ -746,12 +746,46 @@ class SchedaIncontri(QWidget):
             azione.triggered.connect(lambda _c=False, i=d["id"], nome=d["nome"]: self._scollega(i, nome))
         if not pt.dispositivi():
             m.addAction(tr('Nessun telefono collegato')).setEnabled(False)
-        elif any(d.get("telefono") for d in pt.dispositivi()):
-            m.addSeparator()
+        m.addSeparator()
+        import ponte_onedrive
+        if ponte_onedrive.attiva():
+            od = m.addAction(tr('☁️ Riserva OneDrive attiva · disattiva'))
+            od.triggered.connect(self._disattiva_onedrive)
+        else:
+            od = m.addAction(tr('☁️ Attiva la riserva OneDrive…'))
+            od.triggered.connect(self._attiva_onedrive)
+        if any(d.get("telefono") for d in pt.dispositivi()):
             cerca = m.addAction(tr('🔍 Cerca i telefoni adesso'))
             cerca.setToolTip(tr('Per i telefoni Android: il computer va a prendere gli incontri, utile se il firewall blocca le connessioni dal telefono. Prova anche gli indirizzi della rete locale.'))
             cerca.triggered.connect(self._cerca_telefoni)
         self.b_dispositivi.setMenu(m)
+
+    def _attiva_onedrive(self):
+        import m365
+        import ponte_onedrive
+        if not m365.configurato():
+            QMessageBox.information(self, tr('Riserva OneDrive'), tr('Serve prima Microsoft 365: Impostazioni › Collegamenti › Microsoft 365 (Client ID e Tenant ID).'))
+            return
+        if QMessageBox.question(self, tr('Riserva OneDrive'), tr(
+                "Quando telefono e computer non si vedono in rete locale, il telefono Android lascia gli incontri nella cartella di Argo sul tuo OneDrive e il computer li prende ogni minuto, poi li cancella.\n\n"
+                "• I file sono cifrati con una chiave che conoscono solo questo computer e il telefono abbinato: Microsoft vede solo dati illeggibili.\n"
+                "• Argo vede solo la sua cartella, non il resto di OneDrive.\n"
+                "• Le impronte vocali non passano mai da OneDrive.\n\n"
+                "Si apre il browser per il permesso «Files.ReadWrite.AppFolder» (in alcune aziende lo deve approvare l'IT). Dopo, ricollega il telefono con il QR: il telefono riceve i dati per accedere con il tuo stesso account.\n\nProcedo?")) != QMessageBox.Yes:
+            return
+
+        def lavoro():
+            try:
+                chi = ponte_onedrive.consenti()
+                self.avvisi.arrivato.emit("onedrive", tr('☁️ Riserva OneDrive attiva per {chi}. Ricollega il telefono con «Collega telefono…».', chi=chi or ""))
+            except Exception as e:
+                self.avvisi.arrivato.emit("onedrive", tr('Riserva OneDrive non attivata: {e}', e=e))
+        threading.Thread(target=lavoro, daemon=True).start()
+
+    def _disattiva_onedrive(self):
+        import ponte_onedrive
+        ponte_onedrive.imposta(False)
+        self._aggiorna_stato_ponte()
 
     def _cerca_telefoni(self):
         if not self.ponte.attivo and not self._avvia_ponte():
@@ -779,6 +813,9 @@ class SchedaIncontri(QWidget):
             if self.dialogo:
                 self.dialogo.abbinato(testo)
             self._aggiorna_stato_ponte()
+        elif tipo == "onedrive":
+            self._aggiorna_stato_ponte()
+            QMessageBox.information(self, tr('Riserva OneDrive'), testo)
         elif tipo == "incontro":
             self.aggiorna()
             self.finestra.statusBar().showMessage(tr("📱 Incontro ricevuto dal telefono: {testo}", testo=testo), 8000)
