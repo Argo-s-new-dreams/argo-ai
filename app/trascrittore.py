@@ -13,7 +13,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-VERSIONE = "20261122.1237"
+VERSIONE = "20261130.1337"
 import diagnostica  # noqa: E402  per primo: così finiscono nel registro anche gli errori negli import qui sotto
 if __name__ == "__main__":
     diagnostica.inizia(VERSIONE)
@@ -688,6 +688,9 @@ class Finestra(QMainWindow):
             m.addAction(tr('✏️ Nomi dei parlanti…'), self.rivedi_parlanti)
             m.addMenu(self._menu_scarica()).setText(tr('⬇️ Scarica trascrizione'))
             m.addAction(tr('Crea verbale →'), self.crea_verbale)
+            pronte = self._trascrizioni_pronte()
+            if len(pronte) >= 2:
+                m.addAction(tr('🧩 Relazione unica di {n} trascrizioni…', n=len(pronte)), self.relazione_unica)
             m.addSeparator()
         m.addAction(tr('🎧 Marca voci…'), lambda: self.marca_voci(j["file"]))
         if cervello.attivo():
@@ -698,6 +701,46 @@ class Finestra(QMainWindow):
         m.addSeparator()
         m.addAction(tr('Rimuovi dalla coda'), self.rimuovi_job)
         m.exec(self.tab_coda.viewport().mapToGlobal(pos))
+
+    def _trascrizioni_pronte(self):
+        return [j for j in self._selezionati()
+                if j["stato"] == "Completata" and j.get("txt") and Path(j["txt"]).exists()]
+
+    def relazione_unica(self):
+        """Più trascrizioni → un incontro ciascuna (senza trascrivere di nuovo) → gruppo → una relazione unica,
+        scritta negli Incontri sul primo in ordine di tempo."""
+        import gruppi_incontri as gruppi
+        import incontri_file as inf
+        import ponte as pt
+        pronte = self._trascrizioni_pronte()
+        if len(pronte) < 2:
+            return
+        elenco = "\n".join(f"• {Path(j['txt']).stem.replace('_nomi', '')}" for j in pronte)
+        if QMessageBox.question(
+                self, tr('Relazione unica'),
+                tr("Porto queste {n} trascrizioni negli Incontri, le unisco in un gruppo e scrivo una sola relazione "
+                   "sulla loro somma:\n\n{elenco}\n\nLa relazione va sulla più vecchia, che diventa il capogruppo. "
+                   "Le trascrizioni qui restano come sono.", n=len(pronte), elenco=elenco)) != QMessageBox.Yes:
+            return
+        cartelle = []
+        try:
+            for j in pronte:
+                esistente = pt.INCONTRI / j["incontro"] if j.get("incontro") else None
+                if esistente and (esistente / "sessione.json").exists():
+                    cartelle.append(esistente)  # già portata negli Incontri: si riusa
+                    continue
+                cartella, _s = inf.crea_da_trascrizione(j.get("json") if j.get("json") and Path(j["json"]).exists()
+                                                         else j["txt"], VERSIONE)
+                j["incontro"] = cartella.name
+                cartelle.append(cartella)
+            self._salva_coda()
+            capo = gruppi.crea(cartelle)
+        except (OSError, ValueError, inf.ErroreIncontro) as e:
+            QMessageBox.warning(self, tr('Relazione unica'), tr('Non riesco a creare la relazione unica: {e}', e=e))
+            return
+        self.tab_incontri._aperti.add(capo.name)
+        self.tab_incontri.metti_in_coda([capo])
+        self.vai_a(self.tab_incontri)
 
     def _in_lavorazione(self, j):
         return j is self.job_corrente and self.worker is not None and self.worker.isRunning()
@@ -1035,8 +1078,8 @@ class Finestra(QMainWindow):
         self.b_marca = m.addAction(tr('🎧  Segnando dove parla in una registrazione'))
         self.b_nuova_voce.setMenu(m)
         bar.addWidget(self.b_nuova_voce)
-        self.b_iphone = QPushButton(tr('📱 Per iPhone…'))
-        self.b_iphone.setToolTip(tr('Esporta le voci scelte per Argo per iPhone (file .argovoci da passare con AirDrop)'))
+        self.b_iphone = QPushButton(tr('📱 Per telefono…'))
+        self.b_iphone.setToolTip(tr('Sceglie le voci che Argo sul telefono (iPhone o Android) riconosce negli incontri; arrivano col Ponte. Su iPhone anche come file .argovoci da passare con AirDrop.'))
         bar.addWidget(self.b_iphone)
         bar.addStretch()
         self.b_camp = QPushButton(tr('Aggiungi campione…'))
@@ -1277,11 +1320,11 @@ class Finestra(QMainWindow):
     def esporta_voci_iphone(self):
         """Anagrafe → Argo per iPhone: scelta delle persone, conferma del consenso, file .argovoci."""
         if not core.riconoscimento_attivo():
-            QMessageBox.information(self, tr('Voci per iPhone'), tr('Attiva prima il riconoscimento delle voci.'))
+            QMessageBox.information(self, tr('Voci per il telefono'), tr('Attiva prima il riconoscimento delle voci.'))
             return
         voci = [n for n, _ in core.elenco_voci() if core.consenso(n) is not None]
         if not voci:
-            QMessageBox.information(self, tr('Voci per iPhone'), tr('Nessuna voce con il consenso registrato.'))
+            QMessageBox.information(self, tr('Voci per il telefono'), tr('Nessuna voce con il consenso registrato.'))
             return
         imp = core.carica_impostazioni()
         dlg = voci_strumenti.EsportaIphoneDialog(voci, imp.get("voci_iphone"), self)
@@ -1294,11 +1337,11 @@ class Finestra(QMainWindow):
         if ponte.dispositivi():
             # Con il Ponte l'iPhone scarica da solo la scelta; il file serve solo per altre vie (AirDrop).
             r = QMessageBox.question(
-                self, tr('Voci per iPhone'),
-                tr("Fatto: l'iPhone collegato riceverà {n} voci alla prossima sincronizzazione.\n\nVuoi anche un file .argovoci da passare con AirDrop?", n=n),
+                self, tr('Voci per il telefono'),
+                tr("Fatto: i telefoni collegati riceveranno {n} voci alla prossima sincronizzazione.\n\nVuoi anche un file .argovoci da passare con AirDrop a un iPhone?", n=n),
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
             if r != QMessageBox.Yes:
-                self.stato_voci.setText(tr("{n} voci pronte per l'iPhone (Ponte).", n=n))
+                self.stato_voci.setText(tr("{n} voci pronte per i telefoni (Ponte).", n=n))
                 return
         predefinito = str(Path.home() / "Desktop" / ("anagrafe" + core.ESTENSIONE_IPHONE))
         f, _ = QFileDialog.getSaveFileName(self, tr("Salva l'anagrafe per iPhone"), predefinito,
@@ -1461,6 +1504,28 @@ class Finestra(QMainWindow):
         f7.addRow("", n7)
         lay.addWidget(g7)
 
+        g_bc = QGroupBox(tr('Business Central (facoltativo) · ordini dettati a Peppino'))
+        f_bc = QFormLayout(g_bc)
+        self.e_bc_ambiente = QLineEdit(imp.get("bc_ambiente", ""))
+        self.e_bc_ambiente.setPlaceholderText("production")
+        f_bc.addRow(tr('Ambiente:'), self.e_bc_ambiente)
+        self.e_bc_societa = QLineEdit(imp.get("bc_societa", ""))
+        self.e_bc_societa.setPlaceholderText(tr("nome della società (vuoto se è una sola)"))
+        f_bc.addRow(tr('Società:'), self.e_bc_societa)
+        r_bc = QHBoxLayout()
+        self.b_bc = QPushButton(tr('Collega'))
+        self.b_bc.clicked.connect(self.collega_bc)
+        self.l_bc = QLabel(tr('Usa Client ID e Tenant ID di Microsoft 365 qui sopra.'))
+        self.l_bc.setWordWrap(True)
+        r_bc.addWidget(self.b_bc)
+        r_bc.addWidget(self.l_bc, 1)
+        f_bc.addRow("", r_bc)
+        n_bc = QLabel(tr("Nell'app Entra di Argo serve in più il permesso delegato «Dynamics 365 Business Central · Financials.ReadWrite.All» (poi «Grant admin consent»). Argo crea in Business Central solo gli ordini che confermi nella coda di Peppino, aperti e non registrati."))
+        n_bc.setWordWrap(True)
+        n_bc.setProperty("ruolo", "tenue")
+        f_bc.addRow("", n_bc)
+        lay.addWidget(g_bc)
+
         g8 = QGroupBox(tr('Ricerca web (facoltativa) · scheda pubblica dei clienti'))
         f8 = QFormLayout(g8)
         import ricerca_web
@@ -1607,8 +1672,8 @@ class Finestra(QMainWindow):
              [("ollama", self.pannello_ollama), ("cloud", self.pannello_cloud)]),
             (tr("📝  Relazioni"), tr("Template delle relazioni: sezioni, lunghezza, come le vuoi"),
              [("relazioni", g_rel)]),
-            (tr("🔗  Collegamenti"), tr("Microsoft 365, Dynamics 365 Sales e ricerca web: tutti facoltativi"),
-             [("m365", g6), ("dynamics", g7), ("web", g8)]),
+            (tr("🔗  Collegamenti"), tr("Microsoft 365, Dynamics 365 Sales, Business Central e ricerca web: tutti facoltativi"),
+             [("m365", g6), ("dynamics", g7), ("business_central", g_bc), ("web", g8)]),
             (tr("⚙️  Aspetto e aggiornamenti"), tr("Tema chiaro o scuro, lingua, canale e aggiornamenti di Argo"),
              [("aspetto", g5), ("aggiornamenti", g4), ("disinstalla", g9)]),
             (tr("💾  Backup e più computer"),
@@ -1771,6 +1836,36 @@ class Finestra(QMainWindow):
         lav.sig_fine.connect(fine)
         lav.sig_errore.connect(errore)
         self._lav_d365 = lav
+        lav.start()
+
+    def collega_bc(self):
+        import business_central as bc
+        imp = core.carica_impostazioni()
+        imp["m365_client_id"] = self.e_m365_client.text().strip()
+        imp["m365_tenant_id"] = self.e_m365_tenant.text().strip()
+        imp["bc_ambiente"] = self.e_bc_ambiente.text().strip()
+        imp["bc_societa"] = self.e_bc_societa.text().strip()
+        core.salva_impostazioni(imp)
+        if not bc.configurato():
+            QMessageBox.warning(self, tr('Business Central'), tr("Inserisci Client ID e Tenant ID (Microsoft 365) e l'ambiente di Business Central."))
+            return
+        self.l_bc.setText(tr('Si è aperto il browser: accedi e accetta il permesso per Business Central (hai 5 minuti)…'))
+        self.b_bc.setEnabled(False)
+        lav = attrezzi.Lavoro(lambda _l: bc.accedi(), self)
+
+        def fine(societa):
+            self.b_bc.setEnabled(True)
+            self.l_bc.setText(tr('✅ Collegato a Business Central · {societa}', societa=societa))
+            self.raise_()
+            self.activateWindow()
+
+        def errore(e):
+            self.b_bc.setEnabled(True)
+            self.l_bc.setText(f"⚠️ {e}")
+
+        lav.sig_fine.connect(fine)
+        lav.sig_errore.connect(errore)
+        self._lav_bc = lav
         lav.start()
 
     def prova_ricerca_web(self):

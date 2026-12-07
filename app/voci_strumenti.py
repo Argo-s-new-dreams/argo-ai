@@ -905,11 +905,11 @@ class EsportaIphoneDialog(QDialog):
 
     def __init__(self, voci, precedenti=None, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(tr('Voci per Argo per iPhone'))
+        self.setWindowTitle(tr('Voci per Argo sul telefono'))
         self.setMinimumWidth(460)
         self.scelte = []
         lay = QVBoxLayout(self)
-        intro = QLabel(tr("Scegli le persone che l'iPhone deve riconoscere negli incontri. Porta solo quelle che ti servono davvero: il telefono viaggia con te."))
+        intro = QLabel(tr("Scegli le persone che il telefono (iPhone o Android) deve riconoscere negli incontri. Porta solo quelle che ti servono davvero: il telefono viaggia con te."))
         intro.setWordWrap(True)
         lay.addWidget(intro)
         self.lista = QListWidget()
@@ -920,10 +920,10 @@ class EsportaIphoneDialog(QDialog):
             it.setCheckState(Qt.Checked if spunta else Qt.Unchecked)
             self.lista.addItem(it)
         lay.addWidget(self.lista, 1)
-        self.cb_consenso = QCheckBox(tr('Le persone scelte sanno che la loro impronta vocale sarà usata anche sul mio iPhone e hanno dato il consenso esplicito'))
+        self.cb_consenso = QCheckBox(tr('Le persone scelte sanno che la loro impronta vocale sarà usata anche sul mio telefono e hanno dato il consenso esplicito'))
         self.cb_consenso.setStyleSheet("QCheckBox { spacing: 8px; }")
         lay.addWidget(self.cb_consenso)
-        nota = QLabel(tr("Sull'iPhone le impronte restano cifrate dal sistema e non finiscono mai nei pacchetti esportati. Una nuova esportazione sostituisce quella precedente."))
+        nota = QLabel(tr("Sul telefono le impronte restano cifrate dal sistema e non finiscono mai nei pacchetti esportati. Una nuova esportazione sostituisce quella precedente."))
         nota.setWordWrap(True)
         nota.setProperty("ruolo", "tenue")
         lay.addWidget(nota)

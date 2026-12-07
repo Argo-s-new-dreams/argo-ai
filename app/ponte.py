@@ -1,10 +1,17 @@
-"""ponte.py - Ponte Argo: canale cifrato tra Argo desktop e Argo per iPhone, in rete locale.
+"""ponte.py - Ponte Argo: canale cifrato tra Argo desktop e Argo sul telefono (iPhone e Android), in rete locale.
+
+Ponte inverso (il computer va a prendere gli incontri sul telefono Android): vedi ponte_inverso.py.
 
 Come funziona
 - Argo desktop apre un piccolo server HTTPS sulla rete locale (solo mentre Argo è aperto).
 - Il certificato è autofirmato e generato sul computer; l'iPhone lo riconosce per impronta (pinning),
   che riceve dal QR code mostrato durante l'abbinamento: niente terze parti, niente cloud.
-- Abbinamento: il QR contiene indirizzi, porta, impronta del certificato e un codice monouso (5 minuti).
+- Abbinamento: il QR contiene indirizzi, porta, impronta del certificato, id del computer e un codice monouso
+  (5 minuti).
+- Ritrovarsi su un'altra rete: gli indirizzi IP cambiano da una rete all'altra, l'identità no. Argo si annuncia
+  in rete locale con Bonjour (servizio «_argoponte._tcp», con l'id del computer nel record TXT); l'iPhone lo cerca
+  per id quando gli indirizzi salvati non rispondono, e /v1/stato gli dà gli indirizzi aggiornati. La sicurezza
+  resta quella di prima: impronta del certificato e segreto, non l'indirizzo né il MAC.
   L'iPhone lo scambia con un segreto suo; sul computer resta solo l'hash del segreto.
 - Ogni richiesta successiva porta il segreto (Authorization: Bearer). Un iPhone si scollega dal computer.
 
@@ -26,6 +33,8 @@ import secrets
 import shutil
 import socket
 import ssl
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -58,7 +67,7 @@ def identita():
     if not s.get("ponte_id"):
         s["ponte_id"] = str(uuid.uuid4())
         core.salva_impostazioni(s)
-    nome = socket.gethostname().replace(".local", "")
+    nome = socket.gethostname().split(".")[0]
     return s["ponte_id"], nome
 
 
@@ -93,8 +102,26 @@ def assicura_certificato():
     return hashlib.sha256(der).hexdigest()
 
 
+SERVIZIO_BONJOUR = "_argoponte._tcp"
+
+
+def nome_mdns():
+    """Il nome .local con cui il computer risponde in rete locale (mDNS), senza il dominio della rete.
+    socket.gethostname() può contenere il dominio dato dal router («Air-di-Luca.fritz.box»), che cambia da una rete
+    all'altra: sul Mac si usa il LocalHostName di sistema, altrove la prima parte del nome."""
+    if sys.platform == "darwin":
+        try:
+            nome = subprocess.run(["scutil", "--get", "LocalHostName"], capture_output=True, text=True,
+                                  timeout=3).stdout.strip()
+            if nome:
+                return nome + ".local"
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return socket.gethostname().split(".")[0] + ".local"
+
+
 def indirizzi_locali():
-    """Indirizzi IPv4 privati di questo computer + nome .local (in ordine di preferenza)."""
+    """Indirizzi IPv4 privati di questo computer (al massimo 3) + nome .local, in ordine di preferenza."""
     trovati = []
     try:
         # Indirizzo usato per uscire in rete (non invia nulla: UDP senza pacchetti)
@@ -115,10 +142,16 @@ def indirizzi_locali():
                 privati.append(ip)
         except ValueError:
             pass
-    nome = socket.gethostname()
-    if not nome.endswith(".local"):
-        nome += ".local"
-    return privati + [nome]
+    return privati[:3] + [nome_mdns()]
+
+
+def _dati_onedrive():
+    """Tenant e client per la riserva OneDrive del telefono (se attiva), altrimenti niente."""
+    try:
+        import ponte_onedrive
+        return ponte_onedrive.dati_qr()
+    except Exception:
+        return {}
 
 
 # ---------------------------------------------------------------- dispositivi abbinati
@@ -130,20 +163,41 @@ def _hash(segreto):
     return hashlib.sha256(segreto.encode("utf-8")).hexdigest()
 
 
-def _registra_dispositivo(nome):
-    segreto = secrets.token_urlsafe(32)
+def _telefono_valido(t, ip=None):
+    """Dati del server del telefono (Ponte inverso, Android dalla 0.5.0), ripuliti; None se assenti o strani."""
+    if not isinstance(t, dict):
+        return None
+    impronta, porta = str(t.get("impronta", "")), t.get("porta")
+    if len(impronta) != 43 or not isinstance(porta, int) or not 0 < porta < 65536:
+        return None
+    indirizzi = [ip] if ip else [str(h) for h in t.get("indirizzi", [])][:6]
+    return {"id": str(t.get("id", ""))[:64], "impronta": impronta, "porta": porta, "indirizzi": indirizzi}
+
+
+def _registra_dispositivo(nome, telefono=None, segreto=None):
+    segreto = segreto or secrets.token_urlsafe(32)
     s = core.carica_impostazioni()
     elenco = s.get("ponte_dispositivi", [])
-    elenco.append({
+    voce = {
         "id": str(uuid.uuid4()),
-        "nome": nome[:60] or "iPhone",
+        "nome": nome[:60] or "Telefono",
         "hash": _hash(segreto),
         "aggiunto": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "ultimo_contatto": None,
-    })
+    }
+    if telefono:
+        voce["telefono"] = telefono
+        # Lo stesso telefono abbinato di nuovo sostituisce il vecchio abbinamento
+        elenco = [d for d in elenco if not (telefono.get("id") and (d.get("telefono") or {}).get("id") == telefono["id"])]
+    elenco.append(voce)
     s["ponte_dispositivi"] = elenco
     core.salva_impostazioni(s)
     return segreto
+
+
+def registra_dispositivo_inverso(nome, segreto, telefono):
+    """Abbinamento completato dal computer verso il telefono (Ponte inverso)."""
+    return _registra_dispositivo(nome, _telefono_valido(telefono), segreto)
 
 
 def scollega(id_dispositivo):
@@ -162,11 +216,15 @@ def _autenticato(intestazione):
     return None
 
 
-def _segna_contatto(id_dispositivo):
+def _segna_contatto(id_dispositivo, ip=None):
     s = core.carica_impostazioni()
     for d in s.get("ponte_dispositivi", []):
         if d["id"] == id_dispositivo:
             d["ultimo_contatto"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+            t = d.get("telefono")
+            if ip and isinstance(t, dict):
+                # L'ultimo indirizzo da cui ha scritto il telefono: il primo da provare col Ponte inverso
+                t["indirizzi"] = ([ip] + [h for h in t.get("indirizzi", []) if h != ip])[:6]
     core.salva_impostazioni(s)
 
 
@@ -217,8 +275,8 @@ def importa_pacchetto(percorso_zip, origine="file"):
             }, ensure_ascii=False), encoding="utf-8")
             INCONTRI.mkdir(parents=True, exist_ok=True)
             if destinazione.exists():
-                # Reinvio dello stesso incontro: si tengono i lavori fatti sul computer (relazione, CRM)
-                for extra in ("argo-relazione.json", "argo-crm.json"):
+                # Reinvio dello stesso incontro: si tengono i lavori fatti sul computer (relazione, CRM, gruppo)
+                for extra in ("argo-relazione.json", "argo-crm.json", "argo-gruppo.json", "argo-azioni.json"):
                     if (destinazione / extra).exists():
                         shutil.copy2(destinazione / extra, temporanea / extra)
                 shutil.rmtree(destinazione)
@@ -278,15 +336,16 @@ class _Gestore(BaseHTTPRequestHandler):
         if self.path == "/v1/stato":
             id_desktop, nome = identita()
             return self._json(200, {"id": id_desktop, "nome": nome, "versione": ponte.versione_app,
-                                    "protocollo": VERSIONE_PROTOCOLLO, "servizi": ["anagrafe", "incontri"]})
+                                    "protocollo": VERSIONE_PROTOCOLLO, "servizi": ["anagrafe", "incontri"],
+                                    "h": indirizzi_locali(), "p": ponte.porta})
         if self.path == "/v1/anagrafe":
             if not core.riconoscimento_attivo():
                 # L'iPhone (dalla 0.6.4) a questa risposta elimina l'anagrafe che aveva scaricato
                 return self._json(404, {"errore": "Riconoscimento delle voci spento sul computer: "
-                                                  "l'iPhone non usa più le voci."})
+                                                  "il telefono non usa più le voci."})
             scelte = core.carica_impostazioni().get("voci_iphone") or []
             if not scelte:
-                return self._json(404, {"errore": "Nessuna voce scelta: Argo › Voci › 📱 Per iPhone…"})
+                return self._json(404, {"errore": "Nessuna voce scelta: Argo › Voci › 📱 Per telefono…"})
             try:
                 with tempfile.TemporaryDirectory() as t:
                     p, _n = core.esporta_per_iphone(Path(t) / "anagrafe", scelte)
@@ -310,7 +369,8 @@ class _Gestore(BaseHTTPRequestHandler):
                 richiesta = json.loads(self.rfile.read(lunghezza).decode("utf-8"))
                 if not ponte.codice_valido(richiesta.get("codice", "")):
                     return self._json(403, {"errore": "Codice scaduto o non valido: rigenera il QR su Argo"})
-                segreto = _registra_dispositivo(str(richiesta.get("nome", "iPhone")))
+                segreto = _registra_dispositivo(str(richiesta.get("nome", "iPhone")),
+                                                _telefono_valido(richiesta.get("telefono"), self.client_address[0]))
                 ponte.consuma_codice()
                 id_desktop, nome = identita()
                 ponte.notifica("abbinato", str(richiesta.get("nome", "iPhone")))
@@ -319,7 +379,7 @@ class _Gestore(BaseHTTPRequestHandler):
             dispositivo = _autenticato(self.headers.get("Authorization"))
             if not dispositivo:
                 return self._json(401, {"errore": "Dispositivo non abbinato"})
-            _segna_contatto(dispositivo["id"])
+            _segna_contatto(dispositivo["id"], self.client_address[0])
 
             if self.path == "/v1/incontri":
                 lunghezza = self._corpo(MASSIMO_PACCHETTO)
@@ -354,6 +414,10 @@ class Ponte:
         self._scadenza = 0
         self._blocco = threading.Lock()
         self.porta = None
+        self._bonjour = None
+        self._zeroconf = None
+        import ponte_inverso  # qui per evitare l'import circolare
+        self.inverso = ponte_inverso.Raccoglitore(self)
 
     @property
     def attivo(self):
@@ -374,9 +438,76 @@ class Ponte:
         self.porta = self._server.server_address[1]
         self._thread = threading.Thread(target=self._server.serve_forever, name="argo-ponte", daemon=True)
         self._thread.start()
+        self._annuncia()
+        self.inverso.avvia()
         return self.porta
 
+    def _annuncia(self):
+        """Annuncio DNS-SD del Ponte, perché il telefono (iPhone o Android) ritrovi il computer se cambia indirizzo o porta.
+        Mac: dns-sd di sistema. Windows e Linux: libreria zeroconf (Python puro, niente Bonjour da installare);
+        se manca, dns-sd.exe di Bonjour se c'è; altrimenti restano gli indirizzi del QR."""
+        id_desktop, nome = identita()
+        nome_servizio = f"Argo {nome}"[:60]
+        if sys.platform != "darwin" and self._annuncia_zeroconf(nome_servizio, id_desktop):
+            return
+        comando = None
+        if sys.platform == "darwin":
+            comando = "/usr/bin/dns-sd"
+        elif sys.platform.startswith("win"):
+            comando = shutil.which("dns-sd") or next(
+                (str(p) for p in (Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Bonjour" / "dns-sd.exe",)
+                 if p.exists()), None)
+        if not comando or not Path(comando).exists() and not shutil.which(comando):
+            return
+        try:
+            self._bonjour = subprocess.Popen(
+                [comando, "-R", nome_servizio, SERVIZIO_BONJOUR, "local", str(self.porta), f"id={id_desktop}"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except OSError:
+            self._bonjour = None
+
+    def _annuncia_zeroconf(self, nome_servizio, id_desktop):
+        """Annuncio con python-zeroconf sugli indirizzi IPv4 privati. True se è partito."""
+        try:
+            from zeroconf import IPVersion, ServiceInfo, Zeroconf
+        except ImportError:
+            return False
+        indirizzi = [ip for ip in indirizzi_locali() if not ip.endswith(".local")]
+        if not indirizzi:
+            return False
+        try:
+            info = ServiceInfo(
+                f"{SERVIZIO_BONJOUR}.local.",
+                f"{nome_servizio}.{SERVIZIO_BONJOUR}.local.",
+                addresses=[socket.inet_aton(ip) for ip in indirizzi],
+                port=self.porta,
+                properties={"id": id_desktop},
+                server=f"{nome_mdns().removesuffix('.local')}.local.",
+            )
+            zc = Zeroconf(ip_version=IPVersion.V4Only)
+            zc.register_service(info, allow_name_change=True)
+            self._zeroconf = (zc, info)
+            return True
+        except Exception:  # rete senza multicast, porta 5353 occupata...: restano gli indirizzi del QR
+            return False
+
     def ferma(self):
+        self.inverso.ferma()
+        if self._zeroconf:
+            zc, info = self._zeroconf
+            try:
+                zc.unregister_service(info)
+                zc.close()
+            except Exception:
+                pass
+            self._zeroconf = None
+        if self._bonjour:
+            try:
+                self._bonjour.terminate()
+            except OSError:
+                pass
+            self._bonjour = None
         if self._server:
             self._server.shutdown()
             self._server.server_close()
@@ -388,6 +519,12 @@ class Ponte:
             self._codice = secrets.token_urlsafe(16)
             self._scadenza = time.time() + DURATA_CODICE
             return self._codice
+
+    def _codice_e_ricerca(self):
+        """Nuovo codice per il QR; intanto si cercano anche i telefoni che non riescono a raggiungerci (Ponte inverso)."""
+        codice = self.nuovo_codice()
+        self.inverso.cerca_abbinamento(codice)
+        return codice
 
     def codice_valido(self, codice):
         with self._blocco:
@@ -407,6 +544,60 @@ class Ponte:
         impronta = base64.urlsafe_b64encode(bytes.fromhex(assicura_certificato())).decode("ascii").rstrip("=")
         dati = {
             "v": VERSIONE_PROTOCOLLO, "n": nome[:40], "p": self.porta,
-            "h": indirizzi_locali()[:4], "f": impronta, "c": self.nuovo_codice(),
+            "h": indirizzi_locali(), "f": impronta, "c": self._codice_e_ricerca(), "i": _id,
+            **_dati_onedrive(),
         }
         return "argo-ponte:" + json.dumps(dati, separators=(",", ":"), ensure_ascii=False)
+
+
+# ---------------------------------------------------------------- firewall di Windows
+
+REGOLA_FIREWALL = "Argo Ponte (rete locale)"
+
+
+def _powershell(script, timeout=15):
+    r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+                       capture_output=True, text=True, timeout=timeout,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return r.stdout.strip()
+
+
+def diagnosi_windows(porta):
+    """Su Windows, ciò che di solito impedisce al telefono di raggiungere il Ponte.
+
+    Ritorna {'rete_pubblica': bool, 'regola': bool} oppure None (non Windows o non verificabile).
+    Rete «Pubblica»: Windows blocca le connessioni in entrata anche con la regola per le reti private.
+    """
+    if not sys.platform.startswith("win"):
+        return None
+    try:
+        categorie = _powershell("(Get-NetConnectionProfile | Where-Object IPv4Connectivity -ne 'Disconnected').NetworkCategory -join ','")
+        regola = _powershell(f"if (Get-NetFirewallRule -DisplayName '{REGOLA_FIREWALL}' -ErrorAction SilentlyContinue) {{ 'si' }}")
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return {"rete_pubblica": "Public" in categorie.split(","), "regola": regola == "si", "porta": porta}
+
+
+def apri_firewall_windows(porta):
+    """Crea (da amministratore, con la richiesta UAC di Windows) la regola che lascia entrare il telefono:
+    TCP sulla porta del Ponte e UDP 5353 per la ricerca DNS-SD, solo per reti Private e di Dominio.
+    È l'utente a premere il pulsante e ad approvare la richiesta. Ritorna True se la regola ora c'è."""
+    if not sys.platform.startswith("win"):
+        return False
+    porta = int(porta)
+    comandi = (
+        f"Remove-NetFirewallRule -DisplayName '{REGOLA_FIREWALL}' -ErrorAction SilentlyContinue; "
+        f"New-NetFirewallRule -DisplayName '{REGOLA_FIREWALL}' -Direction Inbound -Protocol TCP -LocalPort {porta} "
+        f"-Action Allow -Profile Private,Domain | Out-Null; "
+        f"New-NetFirewallRule -DisplayName '{REGOLA_FIREWALL}' -Direction Inbound -Protocol UDP -LocalPort 5353 "
+        f"-Action Allow -Profile Private,Domain | Out-Null"
+    )
+    codificato = base64.b64encode(comandi.encode("utf-16-le")).decode("ascii")
+    try:
+        _powershell("Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden "
+                    f"-ArgumentList '-NoProfile','-EncodedCommand','{codificato}'", timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    d = diagnosi_windows(porta)
+    return bool(d and d["regola"])
+

@@ -11,6 +11,8 @@ on:
     paths:
       - "app/**"
       - "strumenti/prova_avvio.py"
+      - "strumenti/prova_azioni_crm.py"
+      - "strumenti/prova_ponte_inverso.py"
       - "strumenti/elenco_licenze.py"
       - ".github/workflows/prova-avvio.yml"
   pull_request:
@@ -40,6 +42,14 @@ jobs:
           ruff check --select E9,F63,F7,F82 --target-version py312 app strumenti
       - name: Traduzioni (inglese, spagnolo, tedesco)
         run: python strumenti/controlla_traduzioni.py --severo
+      - name: Coda delle azioni CRM (Taccuino Plus, Dynamics finto)
+        run: |
+          pip install --quiet numpy
+          python strumenti/prova_azioni_crm.py
+      - name: Ponte inverso (telefono finto)
+        run: |
+          pip install --quiet numpy cryptography zeroconf
+          python strumenti/prova_ponte_inverso.py
 
   avvio:
     name: Avvio su ${{ matrix.nome }}
