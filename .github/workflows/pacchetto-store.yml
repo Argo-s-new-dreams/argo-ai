@@ -1,4 +1,5 @@
 # Pacchetto Store: costruisce il pacchetto MSIX di Argo per il Microsoft Store (x64, gira anche su Windows ARM).
+# Gira sul runner self-hosted efesto (HP in casa, Windows 11 x64) dal 07/12/2026.
 # Parte a ogni tag Pro (vAAAAMMGG.HHMM), a mano da Actions, o a ogni push sul ramo store-msix (prove).
 # Il .msix "pulito" si carica in Partner Center (lo firma Microsoft); quello "-prova" + .cer serve a provarlo sul PC.
 # Identità del prodotto: variabili del repository MSIX_NOME, MSIX_EDITORE, MSIX_NOME_EDITORE (Partner Center).
@@ -15,8 +16,8 @@ permissions:
 
 jobs:
   msix:
-    runs-on: windows-latest
-    timeout-minutes: 60
+    runs-on: [self-hosted, Windows, X64, efesto]
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -37,3 +38,11 @@ jobs:
           path: dist/*
           retention-days: 30
           compression-level: 0
+
+      # Su efesto nulla sparisce a fine lavoro: togli il certificato di prova e la cartella temporanea
+      - name: Pulizia di efesto
+        if: always()
+        shell: pwsh
+        run: |
+          Get-ChildItem Cert:\CurrentUser\My | Where-Object FriendlyName -eq "Argo AI - firma di prova" | Remove-Item -ErrorAction SilentlyContinue
+          Remove-Item (Join-Path ([IO.Path]::GetTempPath()) "argo-msix") -Recurse -Force -ErrorAction SilentlyContinue
