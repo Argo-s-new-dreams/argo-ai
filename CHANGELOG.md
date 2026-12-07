@@ -2,6 +2,127 @@
 
 Le versioni hanno il formato `AAAAMMGG.HHMM` (ora di Roma). Il manuale completo è in [docs/MANUALE.md](docs/MANUALE.md).
 
+## 20261130.1337: riserva OneDrive per gli incontri dal telefono
+- **☁️ Riserva OneDrive** (menu *Telefoni collegati*): quando telefono Android e computer non si vedono in rete locale (cliente, hotel, 4G), il telefono lascia gli incontri nella cartella di Argo sul tuo OneDrive e il computer li prende ogni minuto, li importa e li cancella.
+- I file sono **cifrati** (AES-256-GCM) con una chiave che conoscono solo il computer e il telefono abbinati: OneDrive vede dati illeggibili. Argo usa solo la sua cartella (permesso *Files.ReadWrite.AppFolder*). Le **impronte vocali non passano mai** da OneDrive.
+- Il telefono accede con un codice su microsoft.com/devicelogin, con lo stesso account del computer; tenant e app arrivano dal QR. Nella registrazione dell'app su Entra serve «Allow public client flows»; in alcune aziende il permesso lo approva l'IT.
+- La prova automatica del Ponte copre anche la riserva OneDrive (file cifrato importato e cancellato, file altrui lasciato stare).
+
+## 20261130.1331: Ponte inverso e voci note anche su Android
+- **Ponte inverso** per i PC dove il firewall blocca il telefono e l'utente non è amministratore: con Argo per Android 0.5.0 aperto, è il computer a cercare il telefono in rete locale e a prendere gli incontri pronti. Servono solo connessioni in uscita dal PC, che di solito il firewall lascia passare.
+- **Abbinamento anche senza connessioni in entrata**: se il telefono non raggiunge il computer, resta in attesa; lascia aperta la finestra del QR e Argo lo trova e completa il collegamento. Il codice del QR non viaggia mai: il computer manda una prova legata al certificato di quel telefono.
+- **🔍 Cerca i telefoni adesso** (menu *Telefoni collegati*): se la ricerca automatica non basta, prova anche gli indirizzi della rete locale.
+- **Voci › 📱 Per telefono…** (prima «Per iPhone»): le voci scelte arrivano anche ad Android, che ora divide le voci e chiama per nome le persone riconosciute, tutto sul telefono.
+- Nuova prova automatica del Ponte inverso con un telefono finto (`strumenti/prova_ponte_inverso.py`), anche in CI.
+
+## 20261130.1255: il telefono Android si collega come l'iPhone, anche a Windows
+- **Collega telefono…** (prima «Collega iPhone…»): lo stesso QR vale per iPhone e per **Argo per Android dalla 0.5.0**. Gli incontri registrati su Android arrivano da soli negli Incontri, come quelli dell'iPhone.
+- **Windows ritrova il telefono senza Bonjour**: Argo annuncia da solo il Ponte in rete locale (libreria `zeroconf`), così il telefono lo ritrova anche se il PC cambia indirizzo. Prima serviva installare Bonjour di Apple.
+- **Aiuto firewall su Windows**: la finestra del QR avvisa se la rete è *Pubblica* (Windows blocca il telefono) e propone **🛡 Consenti al telefono di raggiungere Argo**, che crea la regola del firewall solo per le reti private, con la conferma dell'amministratore.
+- Testi aggiornati in italiano, inglese, spagnolo e tedesco; manuale e `docs/PONTE.md` aggiornati.
+
+## 20261129.1800: «Azioni di Peppino», più chiara e per tutti i sistemi
+- Il pulsante negli Incontri ora si chiama **📋 Azioni di Peppino (n)**: la coda non riguarda più solo il CRM, ma anche il calendario, la posta e l'ERP.
+- La finestra è stata riorganizzata:
+  - **in alto, i collegamenti**: Dynamics 365 Sales, Outlook e Business Central, ognuno con quante azioni ha e se è collegato; «da collegare» porta dritto alla sezione delle Impostazioni;
+  - **a sinistra, le azioni divise per sistema**, con il filtro **Mostra**;
+  - **a destra, tre passi**: *Cosa hai detto*, *Dove va*, *Dati da controllare*.
+- Il pulsante dice dove va l'azione, per esempio **✓ Conferma ed esegui in Outlook**, e resta spento finché quel sistema non è collegato.
+- La finestra si apre anche senza Dynamics collegato: le azioni per Outlook e Business Central si possono confermare lo stesso.
+- Un sistema nuovo, come un altro CRM o un altro ERP, si aggiunge alla coda come gruppo a sé.
+
+## 20261129.1710: la sezione Business Central si vede
+- Corretto: la sezione **Business Central** delle Impostazioni non compariva. Ora è in **Impostazioni › 🔗 Collegamenti**, sotto Dynamics 365 Sales.
+
+## 20261129.1650: Peppino mette in coda appuntamenti, mail, contatti e ordini
+- La coda **📋 Azioni CRM** non è più solo Dynamics. Arrivano da Peppino anche gli **appuntamenti in Outlook**, le **bozze di mail**, i **nuovi contatti** (con o senza account), i **nuovi account** e gli **ordini di vendita in Business Central**, oltre a note, promemoria e attività che c'erano già.
+- **Appuntamenti**: se hanno dei partecipanti, Outlook manda loro l'invito, e Argo chiede conferma prima di crearli. Serve il permesso «Calendars.ReadWrite»: la prima volta ricollega Microsoft 365 nelle Impostazioni.
+- **Ordini**: scegli il cliente in Business Central e controlli le righe. L'ordine nasce aperto, non registrato. Nuova sezione **Impostazioni › Business Central** (ambiente e società); nell'app Entra di Argo serve il permesso delegato «Financials.ReadWrite.All».
+- Il pulsante della coda adesso si chiama **✓ Conferma ed esegui**.
+
+## 20261129.1430: Peppino allega la relazione dell'incontro
+- Nuova azione in **📋 Azioni CRM**: **Allega la relazione dell'incontro**. Quando in auto dici a Peppino di allegarla, alla conferma Argo scrive la relazione di quell'incontro come nota sul record di Dynamics che scegli. Se la relazione non è ancora pronta su questo computer, l'azione resta in coda con l'indicazione di scriverla prima.
+
+## 20261129.1100: niente più errore quando arriva un incontro dall'iPhone
+- Corretto l'errore «tr() got multiple values for argument 'testo'» che compariva quando il Ponte riceveva un incontro dall'iPhone (e cercando in Dynamics un cliente che non c'è): l'incontro arrivava, ma Argo mostrava la finestra d'errore.
+
+## 20261128.1841: l'assistente di Taccuino Plus si chiama Peppino
+- L'assistente a voce del telefono ha un nome italiano: **Peppino** («Peppino, prendi nota!»). Cambiano i testi della coda **📋 Azioni CRM**, del manuale e del formato `argo.azioni`.
+
+## 20261128.1836: Taccuino Plus · coda delle azioni CRM dettate a Peppino
+Prima tappa di **Taccuino Plus**: sull'iPhone dici a **Peppino** cosa caricare nel CRM, sul computer confermi.
+- Nuovo pulsante **📋 Azioni CRM (n)** negli **Incontri**, quando dal telefono arrivano azioni: per ognuna Argo cerca in Dynamics il record giusto (lead, contatto, account od opportunità), mostra la frase da cui nasce, fa correggere i campi e aspetta **Conferma** o **Scarta**. Niente va in Dynamics senza conferma.
+- Azioni possibili: nuovo lead o lead aggiornato, lead squalificato, contatto aggiornato, opportunità nuova o aggiornata, opportunità chiusa come persa, nota, telefonata o attività con scadenza. Squalifiche e chiusure chiedono una conferma in più, perché non si annullano da Argo.
+- L'esito resta nell'incontro: un nuovo invio dello stesso dialogo dal telefono non rimette in coda le azioni già fatte o scartate.
+- Formato comune tra telefono e computer: `argo.azioni` (docs/AZIONI-CRM.md, schema in docs/schemi/).
+
+## 20261126.1523: documento con figure più robusto con i modelli locali
+Dalla prima prova vera (relazione unica di quattro incontri, 35 foto, gemma3:12b) il documento Envision usciva sbagliato: il modello commentava i propri appunti («Ottimo lavoro! … ecco i suggerimenti»), rifaceva le sezioni della relazione a schede invece dei capitoli del template e scriveva «📷 FOTO n» invece di inserire le foto, che quindi mancavano.
+- **Appunti neutri**: per i documenti gli appunti degli incontri lunghi si prendono con istruzioni a parte, senza le sezioni della relazione a schede, e al secondo giro si uniscono invece di essere «rivisti».
+- **Il documento finale** riceve il materiale come tale, con in fondo il promemoria dei capitoli del template; se il risultato non segue la struttura, Argo lo fa **riscrivere una volta**.
+- **Commenti del modello tolti**: premesse prima del titolo e righe come «Ottimo lavoro!» o «Ecco alcuni suggerimenti…» con quello che segue.
+- **Foto inserite comunque**: se il modello scrive «📷 FOTO n: …» o «(FOTO n)» al posto di [[FOTO n | didascalia]], la foto entra lì con la sua didascalia; le foto che non esistono vengono tolte.
+- Per rigenerare: ✨ Scrivi relazione sull'incontro (o sul gruppo).
+
+## 20261125.2048: Secondo cervello dal vivo, accanto alla trascrizione Live
+- Con il Secondo cervello attivo, nella pagina **Registra** in modalità **Live** compare il pannello **💡 Dal vivo**: la scaletta dagli incontri simili della Base (temi, domande, cose emerse da verificare) per l'azienda e le funzioni scelte in *Con chi stai parlando?*.
+- A ogni blocco trascritto i temi e le domande di cui si è già parlato si **spuntano da soli** (✓), senza modello: in cima restano quelli ancora da fare.
+- **✨ Cosa chiedere ora**: il modello locale legge gli ultimi minuti, già anonimizzati, e propone le due o tre domande da fare adesso. A scelta **ogni 5 minuti** (spento di base, non disponibile con il profilo *Leggero*). Niente esce dal computer.
+
+## 20261125.2039: foto al loro posto anche nelle relazioni a schede
+- Nelle relazioni a schede (Fiera, Visita cliente, Intervista…) le foto che il modello non collega a nessuna voce non finiscono più tutte in fondo: Argo le mette sotto il **contatto** o l'**azienda** di cui mostrano l'email, il cognome o il nome, altrimenti nel **tema** di cui si stava parlando quando sono state scattate (il modello ora segna il minuto in cui inizia ogni tema).
+- In fondo, in *Foto dell'incontro*, restano solo le foto senza un posto chiaro. Per le relazioni già scritte premi di nuovo **✨ Scrivi relazione**.
+
+## 20261125.2023: relazioni come documento di lavoro, con le foto dentro il testo · template «Envision · Frontier Firm»
+- Nuova **forma** dei template: oltre a *Schede (sezioni)*, **Documento con figure**. Il modello scrive un documento di lavoro libero, secondo la **struttura** del template: capitoli numerati, paragrafi pieni, tabelle (schede degli agenti, architettura, roadmap, KPI) e **le foto dentro il testo**, nel punto in cui aiutano a spiegare il contesto, ognuna con la sua didascalia «Figura - …». Le foto non utili non entrano; quelle inesistenti vengono scartate.
+- Nuovo template standard **Envision · Frontier Firm**: copertina, executive summary con North Star e aree prioritarie, processo attuale fase per fase, un capitolo per ogni area critica con la scheda dell'agente AI proposto, architettura concettuale, roadmap a wave con PoC, KPI per il business case, messaggio conclusivo e nota sulla fonte. Le proposte sono scritte come proposte da validare; le cifre solo come dette.
+- Per gli incontri lunghi, con la forma documento gli appunti a blocchi sono più dettagliati (fasi, strumenti, tempi, volumi, problemi) e conservano cosa mostra ogni foto e a quale passaggio si riferisce.
+- Dopo il documento Argo estrae comunque titolo, contatti, aziende e azioni, così *Invia a Dynamics* e *Clienti* funzionano come prima.
+- In *Impostazioni › Relazioni* i template hanno due campi nuovi: **Forma** e **Struttura del documento**. Il template Envision si duplica per farne una versione propria (per esempio per altri tipi di workshop).
+- Funziona anche con la **relazione unica** di più incontri: il documento tiene insieme tutti gli incontri del gruppo.
+
+## 20261125.1512: colonna «Template» negli Incontri
+- Nuova colonna **Template** accanto a *Modello*: il template con cui è stata scritta la relazione; per quelle in coda, con «→», quello che verrà usato; per quella in corso, quello al lavoro. Si aggiorna se cambi il template scelto in alto.
+
+## 20261125.1506: colonna «Modello» negli Incontri
+- Nuova colonna **Modello** nella tabella degli Incontri: il modello con cui è stata scritta la relazione (passando il mouse: anche il modello per le foto e la data).
+- Per le relazioni **in coda** mostra, con «→», il modello che verrà usato con le Impostazioni di adesso (anche un modello cloud, se l'hai scelto per gli Incontri); per quella **in corso**, il modello al lavoro.
+
+## 20261125.1320: «Con chi stai parlando?» dagli Incontri non dà più errore
+- Con il Secondo cervello attivo, il tasto destro su un incontro dava «AttributeError: 'SchedaIncontri' object has no attribute 'con_chi'» e il menu non si apriva. La funzione era finita per errore nell'editor dei template (dalla 20261120.1206). Ora **🧠 Con chi stai parlando?…** funziona anche negli Incontri.
+
+## 20261125.1235: relazione unica di più incontri o trascrizioni
+- **🧩 Relazione unica**: seleziona due o più incontri (⌘ o ⇧ + clic) e, dal tasto destro, **🧩 Relazione unica di N incontri…**. Argo li unisce in un **gruppo** e scrive **una sola relazione** sulla somma delle trascrizioni, in ordine di tempo, con le foto di tutti gli incontri al loro posto.
+- **Uno a molti**: il primo incontro in ordine di tempo diventa il **capogruppo** e porta la relazione; gli altri restano incontri a sé, collegati sotto. Nell'elenco il gruppo è una riga sola, **▸ Titolo · N incontri**: clic su ▸ (o tasto destro › *Mostra gli incontri del gruppo*) per vederli rientrati sotto.
+- Il dettaglio del capogruppo mostra partecipanti, foto e trascrizione di tutto il gruppo; **⬇️ Scarica trascrizione** scarica la somma, con un titoletto «=== Incontro k di n ===» all'inizio di ciascuno.
+- **Anche dalla pagina Trascrivi**: seleziona due o più trascrizioni completate › tasto destro › **🧩 Relazione unica di N trascrizioni…**. Diventano incontri (senza trascrivere di nuovo, con i nomi dei parlanti già dati), si raggruppano e la relazione parte negli Incontri.
+- **Separa il gruppo…** (tasto destro sul capogruppo): gli incontri tornano indipendenti e la relazione unica resta al capogruppo. Il gruppo resta anche se il telefono rimanda un incontro; un incontro eliminato esce dal gruppo da solo.
+- Manuale (§ Incontri) aggiornato; testi nuovi tradotti in inglese, spagnolo e tedesco.
+
+## 20261125.1224: l'iPhone ritrova il computer anche su un'altra rete
+- Il **Ponte** si annuncia in rete locale con **Bonjour** (servizio `_argoponte._tcp`, con l'id del computer): Argo per iPhone dalla 1.1.1 lo ritrova anche quando cambiano rete, indirizzo IP o porta, senza rifare l'abbinamento. Sul Mac usa `dns-sd` di sistema; su Windows serve Bonjour installato (`dns-sd.exe`), altrimenti restano indirizzi e nome `.local`.
+- **Nome .local corretto**: prima poteva contenere il dominio dato dal router (per esempio `Air-di-Luca.fritz.box.local`), che cambia da una rete all'altra e non risponde. Ora sul Mac è il nome locale di sistema (`scutil --get LocalHostName`), altrove la prima parte del nome del computer.
+- Il QR porta anche l'id del computer; `/v1/stato` restituisce indirizzi e porta di adesso, così l'iPhone li aggiorna a ogni sincronizzazione.
+- La sicurezza non cambia: l'iPhone riconosce il computer dall'impronta del certificato e si autentica con il segreto. Non si usa il MAC, che l'iPhone non può leggere e che cambia da una rete all'altra.
+
+## 20261125.1219: incontri rinominabili anche sul computer
+- **✏️ Rinomina…** negli Incontri (tasto destro sulla riga, doppio clic sul titolo o **F2**): il titolo dell'incontro si cambia anche dall'app per Mac e Windows, non solo dal telefono.
+- Il titolo nuovo vale ovunque: tabella, dettaglio, relazione (anche quelle riscritte dopo), Word, trascrizione scaricata, pagina Clienti e note per Dynamics. Resta anche se il telefono rimanda lo stesso incontro.
+- Sul telefono resta il titolo di prima: il Ponte porta gli incontri dal telefono al computer, non al contrario.
+
+## 20261125.1205: le foto dell'incontro nella trascrizione e nella relazione
+- **⬇️ Scarica trascrizione** degli Incontri (Word): ogni foto è inserita **nel punto esatto in cui è stata scattata**. Se la foto è stata fatta a metà di una frase, la frase viene divisa lì e riprende dopo la foto con l'orario. Sotto la foto: numero, orario e testo letto. Prima il Word conteneva solo il testo.
+- **WebVTT**: le foto diventano note (`NOTE Foto 2 scattata a 00:12:34`) nello stesso punto, perché i sottotitoli non possono contenere immagini.
+- **Relazione**: le foto sono dentro il testo, accanto alla voce che riguardano. Il modello indica per ogni contatto, azienda e tema le foto collegate (il biglietto da visita sotto quel contatto, il prodotto sotto quell'azienda, la lavagna sotto quel tema) e scrive una didascalia per ogni foto. Quelle senza una voce precisa vanno in fondo, in *Foto dell'incontro*, in ordine di scatto. Vale per le relazioni scritte da questa versione: per le altre basta riscriverle.
+- La relazione mostra le foto anche nella vista di Argo (ruotate come le ha scattate il telefono e ridotte alla larghezza della finestra), nel **Word** (al massimo 12 × 10 cm, con didascalia) e nel **Markdown** (con il percorso completo delle foto). Nelle note per Dynamics, nella pagina Clienti e nel Secondo cervello la relazione va senza le righe delle foto.
+
+## 20261123.1250: Secondo cervello, prepara l'incontro con la Base
+- **💡 Prepara** (nuova scheda della pagina *Secondo cervello*): scegli il tipo di azienda, le funzioni delle persone e, se vuoi, l'argomento previsto. **💡 Suggerisci** propone **domande da fare**, **temi da toccare** e **cosa è emerso in casi simili**, presi dagli incontri simili della Base. Subito e senza modello.
+- **✨ Scaletta su misura**: il modello su questo computer riordina i suggerimenti in una scaletta per quell'incontro, nella lingua dell'interfaccia. Usa solo le voci della Base, già anonime, e passa dal filtro etico.
+- **💡 Suggerimenti** anche nel dialogo *Con chi stai parlando?* prima di registrare: si apre accanto con azienda e funzioni già scelte e resta aperto mentre registri.
+- Incontri simili: stesso settore (conta di più), dimensione, tipo di attività e area dell'azienda; stessa area e livello delle funzioni; con l'argomento e il modello per i Documenti anche la somiglianza del testo. Nulla esce dal computer.
+- Manuale §5quinquies aggiornato (*Prepara l'incontro*); testi nuovi tradotti in inglese, spagnolo e tedesco. I suggerimenti durante la Live arrivano in una prossima versione.
+
 ## 20261122.1237: Impostazioni tradotte anche nelle categorie
 - Con l'interfaccia in inglese, tedesco o spagnolo, le categorie delle Impostazioni (*Trascrizione e voci*, *Modelli AI*, *Relazioni*, *Collegamenti*, *Backup e più computer*, *Supporto*) e le loro descrizioni restavano in italiano. Ora seguono la lingua scelta.
 

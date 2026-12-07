@@ -425,7 +425,7 @@ Non è un client di posta completo: è un **assistente** accanto a Outlook. Most
 
 Una base di conoscenza che cresce a ogni incontro e ti aiuta nel lavoro: domande da fare e temi da toccare, prima e durante le interviste. Segue il metodo **CODE**: *cattura, organizza, distilla, esprimi*. È **facoltativo e spento** finché non lo attivi dalla pagina **Secondo cervello**; l'IT può vietarlo (`"secondo_cervello": false`).
 
-Arriva a blocchi. **In questa versione ci sono «Organizza»** (con chi parli in ogni incontro) **e «Distilla»** (i fatti di lavoro nella Base, anonimi). I suggerimenti prima e durante gli incontri arrivano nella prossima versione.
+Arriva a blocchi. **In questa versione ci sono «Organizza»** (con chi parli in ogni incontro), **«Distilla»** (i fatti di lavoro nella Base, anonimi) **ed «Esprimi» prima dell'incontro** (domande e temi dagli incontri simili). I suggerimenti durante la trascrizione Live arrivano nella prossima versione.
 
 Quando è attivo, nella barra in basso, accanto a «🔒 100% locale», compare **🧠 Secondo cervello attivo · N voci nella Base**: un clic apre la pagina.
 
@@ -436,11 +436,11 @@ Con il Secondo cervello attivo, prima di ogni registrazione (*Registra*, Live o 
 - **Azienda**: scegli dal catalogo o creane una nuova. Puoi anche lasciare «nessuna o non lo so».
 - **Persone, per funzione**: ruolo, area e livello (per esempio *Responsabile IT · Informatica · Responsabile*). **Niente nomi**: le persone si catalogano per funzione, non per identità.
 
-Puoi sempre premere **Salta** e completare dopo. Per gli incontri dall'iPhone e i file in *Trascrivi* lo stesso dialogo si apre dal menu del tasto destro: **🧠 Con chi stai parlando?…**. Se un file registrato in archivio finisce in coda, la scheda lo segue; per la Live passa alla trascrizione salvata.
+Puoi sempre premere **Salta** e completare dopo. Con **💡 Suggerimenti** apri accanto le domande e i temi presi dagli incontri simili della Base (vedi *Prepara l'incontro*): la finestra resta aperta anche dopo **Salva**, mentre registri. Per gli incontri dall'iPhone e i file in *Trascrivi* lo stesso dialogo si apre dal menu del tasto destro: **🧠 Con chi stai parlando?…**. Se un file registrato in archivio finisce in coda, la scheda lo segue; per la Live passa alla trascrizione salvata.
 
 ### I cataloghi
 
-La pagina **Secondo cervello** ha tre schede:
+La pagina **Secondo cervello** ha cinque schede: **Incontri**, **Base** (vedi *Distilla e la Base*), **💡 Prepara** (vedi *Prepara l'incontro*), **Aziende** e **Funzioni**.
 
 | Scheda | Cosa contiene |
 | --- | --- |
@@ -462,7 +462,34 @@ Il **modello su questo computer** (Ollama, mai un modello cloud) estrae: sintesi
 2. Il modello scrive al posto dei nomi le categorie («un'azienda manifatturiera», «il responsabile IT»). Nomi di software, tecnologie e standard restano (per esempio Microsoft 365, SAP, ISO 9001).
 3. Sul risultato Argo ripete il controllo dei nomi noti e chiede di nuovo al modello se restano nomi propri di persone, aziende, enti o località più piccole di una regione: quelli trovati diventano «[…]». Poi il filtro etico.
 
-Ogni voce della **Base** contiene solo: mese, categorie dell'azienda, funzioni e contenuti. Nessun titolo, percorso o identificativo dell'incontro: da una voce non si risale all'incontro. Solo la scheda dell'incontro, nell'archivio locale, ricorda che è già stato distillato (colonna **Base**); distillarlo di nuovo sostituisce la voce. Nella scheda **Base** puoi leggere, **modificare** (Argo ripassa anonimizzazione e filtro etico) ed **eliminare** ogni voce. Se c'è il modello per i Documenti (bge-m3), Argo calcola anche l'embedding che servirà ai suggerimenti.
+Ogni voce della **Base** contiene solo: mese, categorie dell'azienda, funzioni e contenuti. Nessun titolo, percorso o identificativo dell'incontro: da una voce non si risale all'incontro. Solo la scheda dell'incontro, nell'archivio locale, ricorda che è già stato distillato (colonna **Base**); distillarlo di nuovo sostituisce la voce. Nella scheda **Base** puoi leggere, **modificare** (Argo ripassa anonimizzazione e filtro etico) ed **eliminare** ogni voce. Se c'è il modello per i Documenti (bge-m3), Argo calcola anche l'embedding che serve ai suggerimenti.
+
+### Prepara l'incontro
+
+Prima di un incontro, nella scheda **💡 Prepara** scegli il tipo di azienda (dal catalogo, o «qualsiasi»), una o più **funzioni** delle persone e, se vuoi, l'**argomento previsto** (per esempio «migrazione al cloud»). Lo stesso pannello si apre con **💡 Suggerimenti** nel dialogo *Con chi stai parlando?*, già compilato.
+
+**💡 Suggerisci** cerca nella Base gli **incontri simili** e propone, subito e senza modello:
+
+| Sezione | Da dove arriva |
+| --- | --- |
+| **Domande da fare** | Le *domande che hanno funzionato* negli incontri simili e i *punti rimasti aperti* |
+| **Temi da toccare** | I temi degli incontri simili |
+| **Cosa è emerso in casi simili** | Esigenze e problemi ricorrenti, da verificare |
+
+Sotto trovi da quali voci della Base arrivano (solo mese e contesto anonimo). **✨ Scaletta su misura** chiede al **modello su questo computer** di riordinare tutto in una scaletta per questo incontro, nella lingua dell'interfaccia; usa solo le voci simili della Base, già anonime, e passa dal filtro etico. **Copia** mette il testo negli appunti.
+
+Come si decide che un incontro è simile: stesso **settore** (conta di più), stessa dimensione, tipo di attività e area; stessa **area di funzione** e stesso **livello** delle persone. Con un argomento e il modello per i Documenti (bge-m3), conta anche quanto il testo della voce è vicino all'argomento. Se non trova nulla, prova con meno criteri. **Niente esce da questo computer.**
+
+### Dal vivo, durante la Live
+
+Con il Secondo cervello attivo, quando registri in modalità **Live** accanto alla trascrizione compare il pannello **💡 Dal vivo**:
+
+- la **scaletta** presa dalla Base per l'azienda e le funzioni scelte in *Con chi stai parlando?* (e per il titolo della registrazione, se lo hai scritto): 🔹 temi da toccare, ❓ domande da fare, 💬 cose emerse in casi simili da verificare;
+- a ogni blocco trascritto Argo **spunta da solo** (✓) i temi e le domande di cui si è già parlato, confrontando le parole importanti con la trascrizione, senza modello. In cima restano quelli ancora da fare;
+- **✨ Cosa chiedere ora** chiede al **modello su questo computer** le due o tre domande da fare adesso: legge gli ultimi minuti di trascrizione già anonimizzati («Persona 1», «[azienda]»), la scaletta non ancora toccata e gli appunti dei casi simili. Funziona anche se la Base non ha casi simili;
+- **ogni 5 minuti** fa la stessa cosa da sola. È spenta di base e non c'è con il profilo *Leggero* (*Impostazioni › Uso del computer*), perché il modello rallenterebbe la trascrizione.
+
+Il pannello si allarga o si stringe trascinando il bordo. Quando premi **■ Ferma** le domande automatiche si fermano e la scaletta resta in vista fino alla registrazione successiva. **Niente esce da questo computer.**
 
 ### Regole
 
@@ -554,15 +581,23 @@ Argo per iPhone riconosce le stesse persone dell'anagrafe: le impronte dei due m
 
 Da riga di comando: `python voci_core.py esporta-iphone anagrafe.argovoci [NOME ...]` (senza nomi esporta tutte le voci).
 
-### Incontri dall'iPhone (Ponte)
+### Incontri dal telefono (Ponte · iPhone e Android)
 
-La pagina **Incontri** raccoglie ciò che registri con **Argo per iPhone** in fiera o dai clienti.
+La pagina **Incontri** raccoglie ciò che registri con **Argo per iPhone** o **Argo per Android** in fiera o dai clienti. Il collegamento è lo stesso per i due telefoni e funziona con Argo su Mac e su Windows.
 
-1. Premi **📱 Collega iPhone…**: compare un QR valido 5 minuti.
-2. Sull'iPhone: **Argo › Impostazioni › Argo sul computer › Collega** e inquadra il QR.
-3. Da quel momento, quando l'iPhone è sulla stessa rete e Argo è aperto, gli incontri trascritti arrivano da soli; puoi anche tirare giù l'elenco sull'iPhone per sincronizzare o usare **Invia ad Argo** in un incontro.
-4. **iPhone collegati ▾** mostra i dispositivi e l'ultimo contatto; da lì li scolleghi.
-5. **Importa pacchetto…** accetta anche i `.zip` arrivati per AirDrop o mail.
+1. Premi **📱 Collega telefono…**: compare un QR valido 5 minuti.
+2. Sul telefono: **Argo › Impostazioni › Argo sul computer › Collega** e inquadra il QR (Android: dalla 0.5.0).
+3. Da quel momento, quando il telefono è sulla stessa rete e Argo è aperto, gli incontri trascritti arrivano da soli. Sull'iPhone puoi anche tirare giù l'elenco o usare **Invia ad Argo**; su Android riapri l'elenco, tocca la striscia «incontri solo sul telefono» o **Sincronizza ora** nelle Impostazioni.
+4. **Su un'altra rete** (ufficio, hotel, hotspot) non serve ricollegare: quando gli indirizzi salvati non rispondono, il telefono cerca il computer in rete locale (DNS-SD/Bonjour) per il suo id, e a ogni sincronizzazione riceve indirizzi e porta aggiornati. Su Mac l'annuncio è del sistema; **su Windows lo fa Argo da solo** (dalla 20261130.1255), senza installare Bonjour di Apple. Se proprio non si trovano (per esempio una rete ospiti che isola i dispositivi), rifai **📱 Collega telefono…**: il nuovo QR sostituisce il vecchio abbinamento.
+5. **Su Windows**, la finestra del QR controlla le due cause tipiche del «il telefono non trova il PC»:
+   - **rete Pubblica**: Windows blocca le connessioni in entrata. Se è la rete di casa o dell'ufficio, impostala come *Privata* (il link porta alle Impostazioni di rete);
+   - **regola del firewall mancante**: il pulsante **🛡 Consenti al telefono di raggiungere Argo** crea la regola «Argo Ponte (rete locale)» (porta del Ponte e ricerca in rete locale, solo reti private e di dominio). Windows chiede la conferma dell'amministratore; sui PC aziendali senza diritti di amministratore chiedi all'IT di aprire quella porta TCP in entrata.
+6. **PC senza diritti di amministratore (Android)**: se il firewall non lascia entrare il telefono, non serve aprirlo. Con **Argo per Android 0.5.0** aperto sul telefono, è il computer a cercarlo in rete e a prendere gli incontri pronti (*Ponte inverso*), di solito entro mezzo minuto. Anche l'abbinamento funziona così: se il telefono dice che il computer non accetta connessioni, lascia aperta la finestra del QR e aspetta. Se il telefono non viene trovato, usa **Telefoni collegati ▾ › 🔍 Cerca i telefoni adesso**. Per l'iPhone serve ancora che il telefono raggiunga il computer.
+7. **Lontano dal computer (Android)**: con **Telefoni collegati ▾ › ☁️ Attiva la riserva OneDrive…** (serve Microsoft 365 nelle Impostazioni), quando telefono e computer non si vedono in rete il telefono lascia gli incontri, cifrati, nella cartella di Argo sul tuo OneDrive; il computer li prende ogni minuto e li cancella. Dopo averla attivata ricollega il telefono con il QR, poi sul telefono *Impostazioni › Argo sul computer › Riserva OneDrive › Accedi a Microsoft*: il telefono mostra un codice da inserire su microsoft.com/devicelogin, con lo stesso account del computer. Le impronte vocali non passano mai da OneDrive.
+8. **Telefoni collegati ▾** mostra i dispositivi e l'ultimo contatto; da lì li scolleghi.
+9. **Importa pacchetto…** accetta anche i `.zip` arrivati per AirDrop o mail.
+
+Le voci note per riconoscere chi parla si scelgono in **Voci › 📱 Per telefono…** e arrivano con il Ponte sia all'iPhone sia ad Android (dalla 0.5.0), che riconoscono le persone sul telefono.
 
 Come è protetto il canale: [docs/PONTE.md](PONTE.md).
 
@@ -587,18 +622,71 @@ Seleziona l'incontro e premi **📎 Aggiungi file…** (anche dal menu con il ta
 
 Foto e documenti vengono legati alla fine dell'incontro. Dopo aver aggiunto file, premi di nuovo **✨ Scrivi relazione** per aggiornarla.
 
+**Le colonne Template e Modello** dicono con quale template e con quale modello è stata scritta ogni relazione (passando il mouse: anche il modello per le foto e la data). Per le relazioni in coda mostrano, con «→», il template e il modello che verranno usati con le scelte di adesso; per quella in corso, quelli al lavoro.
+
+**Rinominare un incontro**
+
+Tasto destro sulla riga › **✏️ Rinomina…** (oppure doppio clic sul titolo, o **F2**). Il titolo nuovo vale per la tabella, la relazione (anche quelle scritte dopo), il Word, la trascrizione scaricata e le note per Dynamics. Resta anche se il telefono rimanda lo stesso incontro. Sul telefono invece resta il titolo che aveva: il Ponte porta gli incontri dal telefono al computer, non al contrario.
+
 **Relazione dell'incontro**
 
 1. Seleziona uno o più incontri nella tabella (con ⌘ o ⇧ per sceglierne più d'uno), il **Template:** della relazione (vedi [§11.4ter](#114ter-relazioni--template)) e, in **Foto:**, un modello vision di Ollama (es. `gemma3:12b`, `qwen2.5vl:7b`) oppure «Solo testo letto dall'iPhone». Ogni incontro in coda tiene il template scelto quando l'hai messo in coda.
 2. Premi **✨ Scrivi relazione**: gli incontri vanno in **coda** e vengono elaborati uno alla volta, ognuno con la sua barra di avanzamento (**■ Ferma coda** per interrompere). Per ciascuno Argo descrive le foto, incrocia parole e immagini e scrive titolo, riassunto, contatti, aziende, opportunità, punti chiave e azioni.
-3. Correggi il testo se serve e premi **Salva modifiche**; **Salva ▾** la esporta in Word o Markdown.
-4. La scheda **Trascrizione e foto** mostra la cronologia completa, con la bozza fatta sull'iPhone.
+3. **Le foto sono dentro la relazione**, accanto alla voce che riguardano: il biglietto da visita sotto quel contatto, lo stand o il prodotto sotto quell'azienda, la lavagna o il documento sotto quel tema, con una didascalia e il momento dell'incontro in cui sono state scattate. Se il modello non collega una foto, Argo la colloca da solo: sotto il contatto o l'azienda di cui mostra l'email, il cognome o il nome, altrimenti nel tema di cui si stava parlando quando è stata scattata. Solo le foto che restano senza posto finiscono in fondo, in **Foto dell'incontro**, in ordine di scatto. Vale per le relazioni scritte dalla versione 20261125.1205: per quelle di prima premi di nuovo **✨ Scrivi relazione**.
+4. Correggi il testo se serve e premi **Salva modifiche** (le righe `![…](…)` sono le foto: puoi spostarle o toglierle); **Salva ▾** la esporta in Word, con le foto ridotte a 12 × 10 cm al massimo, o in Markdown, con il percorso completo delle foto. Nelle note per Dynamics, nella pagina Clienti e nel Secondo cervello la relazione va senza foto.
+5. La scheda **Trascrizione e foto** mostra la cronologia completa, con la bozza fatta sull'iPhone. **⬇️ Scarica trascrizione** in Word inserisce ogni foto **nel punto esatto in cui è stata scattata**: se la foto è stata fatta a metà di una frase, la frase viene divisa lì e riprende dopo la foto con l'orario. Sotto la foto: numero, orario e testo letto. Nel WebVTT, che non può contenere immagini, ogni foto è una nota (`NOTE Foto 2 scattata a 00:12:34`) nello stesso punto.
+
+**Relazione come documento di lavoro (template «Envision · Frontier Firm»)**
+
+Per un workshop o un assessment serve spesso un **documento di lavoro**, non una scheda: capitoli, tabelle e le foto dentro il testo. Scegli il template **Envision · Frontier Firm** (o un template tuo con forma *Documento con figure*) e premi **✨ Scrivi relazione**:
+
+- il documento segue la struttura del template: copertina, executive summary con North Star e aree prioritarie, processo attuale fase per fase, un capitolo per ogni area critica con la scheda dell'agente AI proposto, architettura, roadmap con PoC, KPI, messaggio conclusivo e nota sulla fonte;
+- **le foto entrano nel testo** nel punto in cui spiegano il contesto (la schermata del gestionale nel capitolo sul caricamento, il documento cartaceo in quello sui documenti), con la didascalia «Figura - …». Le foto che non servono restano fuori;
+- per farlo bene il modello deve sapere cosa mostra ogni foto: scegli un **modello per le foto** (in alto, «Foto:»);
+- le proposte sono scritte come proposte da validare, le cifre solo come dette. Rileggilo comunque prima di consegnarlo;
+- con un modello piccolo (per esempio gemma3:12b) e tanti incontri insieme il documento può uscire più povero: Argo toglie i commenti del modello, lo fa riscrivere una volta se non segue i capitoli e inserisce le foto anche quando il modello le cita solo come «FOTO n». Con un modello più grande il risultato migliora;
+- con la **relazione unica** (vedi sotto) il documento tiene insieme più incontri, come due giornate di assessment dallo stesso cliente.
+
+In *Impostazioni › Relazioni* la **Forma** di un template può essere *Schede (sezioni)* o *Documento con figure*; per i documenti la **Struttura del documento** dice i capitoli e cosa mettere in ciascuno. Duplica il template Envision per farne versioni tue.
+
+**Relazione unica di più incontri**
+
+Quando un discorso è diviso in più incontri (due giorni di fiera con lo stesso cliente, una visita in più tappe, una serie di interviste), puoi averne **una sola relazione**:
+
+1. Seleziona due o più incontri (⌘ o ⇧ + clic) › tasto destro › **🧩 Relazione unica di N incontri…** e conferma.
+2. Argo li unisce in un **gruppo**: il primo in ordine di tempo è il **capogruppo** e porta la relazione, gli altri restano collegati sotto (uno a molti). Nell'elenco il gruppo è una riga sola, **▸ Titolo · N incontri**: clic su ▸ per vedere gli incontri rientrati sotto, ▾ per richiuderli.
+3. La relazione parte da sola: è scritta sulla **somma delle trascrizioni**, in ordine di tempo, con le foto di tutti gli incontri al loro posto. Se il capogruppo aveva già una relazione, viene sostituita.
+4. Il dettaglio del capogruppo mostra partecipanti, foto e trascrizione di tutto il gruppo, con un titoletto «=== Incontro k di n ===» all'inizio di ciascuno; **⬇️ Scarica trascrizione** scarica la somma.
+5. Anche dalla pagina **Trascrivi**: seleziona due o più trascrizioni completate › tasto destro › **🧩 Relazione unica di N trascrizioni…**. Diventano incontri (senza trascrivere di nuovo, con i nomi dei parlanti che hai dato), si raggruppano e Argo apre gli Incontri con la relazione in coda.
+6. **Separa il gruppo…** (tasto destro sul capogruppo): gli incontri tornano indipendenti, la relazione unica resta al capogruppo. Il gruppo resta anche se il telefono rimanda un incontro; un incontro eliminato esce dal gruppo da solo.
 
 **Invio a Dynamics 365 Sales**
 
 1. Una volta sola: Impostazioni › **Dynamics 365 Sales**, indirizzo dell'ambiente e **Collega** (prima va aggiunto il permesso nell'app Entra: [docs/DYNAMICS.md](DYNAMICS.md)).
 2. Su un incontro con la relazione premi **☁️ Invia a Dynamics…**: per ogni contatto Argo propone dove registrarlo (contatto o lead già presenti, oppure nuovo lead); cambia la scelta se serve, correggi i dati, scegli cosa allegare.
 3. **Invia a Dynamics**: alla fine compaiono i link ai record; nella tabella la colonna **CRM** mostra ☁️.
+
+**Azioni di Peppino (Taccuino Plus)**
+
+Con *Taccuino Plus* sull'iPhone puoi dettare a **Peppino**, anche in auto, cosa fare nel CRM, nel calendario e nell'ERP: un lead nuovo, un richiamo fra due mesi, un appuntamento, una mail da preparare, un ordine. Il telefono non scrive niente: le azioni arrivano qui insieme al dialogo, col Ponte o con *Importa pacchetto…*, e partono solo quando confermi.
+
+1. Negli Incontri compare **📋 Azioni di Peppino (n)**, con il numero delle azioni in coda.
+2. In alto vedi i **collegamenti**: 🤝 Dynamics 365 Sales (CRM), 📅 Outlook (calendario e posta), 🧾 Business Central (ERP), con quante azioni ha ognuno e se è collegato. Se uno manca, «da collegare» porta alla sezione giusta delle Impostazioni.
+3. A sinistra le azioni sono **divise per sistema**; con **Mostra** vedi un sistema solo. A destra, per l'azione scelta, tre passi:
+   - **1 · Cosa hai detto**: la frase da cui nasce e l'incontro di provenienza.
+   - **2 · Dove va**: il record giusto in Dynamics (lead, contatto, account od opportunità) o il cliente in Business Central, cercati da Argo; per Outlook, il calendario o le bozze.
+   - **3 · Dati da controllare**: i campi, da correggere se serve (**Salva correzioni** li tiene per dopo).
+4. **✓ Conferma ed esegui in …** fa l'azione nel sistema indicato; **Scarta** la toglie dalla coda.
+5. Cosa chiede una conferma in più:
+   - squalificare un lead e chiudere un'opportunità come persa, perché da Argo non si annullano;
+   - gli appuntamenti con partecipanti, perché Outlook manda loro l'invito.
+6. Cosa c'è da sapere sui singoli tipi:
+   - **Ordini**: nascono aperti, non registrati. Le righe sono «quantità | articolo | prezzo», separate da «;», con l'articolo per codice o per nome.
+   - **Bozze di mail**: non partono mai da sole.
+   - **Promemoria**: diventano attività con scadenza sul cliente in Dynamics.
+   - **Allega la relazione dell'incontro**: Argo prende la relazione dell'incontro registrato. Se non è ancora stata scritta su questo computer, l'azione resta in coda finché non premi *Scrivi relazione* su quell'incontro.
+7. Per collegare i sistemi: *Impostazioni › 🔗 Collegamenti*, cioè Microsoft 365 (che serve anche per Outlook; la prima volta ricollega l'account per il permesso sul calendario), Dynamics 365 Sales e Business Central (ambiente e società).
+8. L'esito resta nell'incontro (`argo-azioni.json`): se il telefono rimanda lo stesso dialogo, le azioni già fatte o scartate non tornano in coda. Formato e tipi di azione: [docs/AZIONI-CRM.md](AZIONI-CRM.md).
 
 ### Clienti (Dynamics 365 Sales)
 

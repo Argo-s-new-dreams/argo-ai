@@ -84,13 +84,16 @@ def _token():
 
 # ---------------------------------------------------------------- Web API
 _TIPI = {"leads": "nuovo lead", "annotations": "nota (relazione) su un record", "tasks": "attività",
-         "accounts": "nuovo account", "contacts": "nuovo contatto"}
+         "accounts": "nuovo account", "contacts": "nuovo contatto", "opportunities": "opportunità",
+         "phonecalls": "telefonata da fare", "LoseOpportunity": "opportunità chiusa come persa"}
 
 
 def _uscita(metodo, percorso):
     """Cosa esce verso Dynamics: record creati o modificati e i testi delle ricerche (nomi, mail, aziende)."""
     entita = percorso.split("?")[0].strip("/").split("(")[0].split("/")[-1]
-    if metodo in ("POST", "PATCH"):
+    if metodo == "PATCH":
+        cosa = "modifica di un record: " + _TIPI.get(entita, entita)
+    elif metodo == "POST":
         cosa = _TIPI.get(entita, f"dati del record «{entita}»")
     elif metodo == "GET" and "$filter" in percorso:
         cosa = "ricerca nel CRM (nomi, mail o aziende)"
@@ -201,7 +204,7 @@ def cerca(contatto):
 
 
 # ---------------------------------------------------------------- creazione
-INSIEMI = {"lead": "leads", "contact": "contacts", "account": "accounts"}
+INSIEMI = {"lead": "leads", "contact": "contacts", "account": "accounts", "opportunity": "opportunities"}
 
 
 def crea_lead(contatto, relazione, tipo_incontro):
@@ -375,3 +378,98 @@ def crea_contatto(persona, account_id=None):
 def account(account_id):
     dati, _ = api("GET", f"accounts({account_id})?$select={SELEZIONE_ACCOUNT}")
     return dati
+
+
+# ---------------------------------------------------------------- Taccuino Plus: azioni dalla coda (azioni_crm.py)
+CAMPI_LEAD = {"nome": "firstname", "cognome": "lastname", "azienda": "companyname", "ruolo": "jobtitle",
+              "email": "emailaddress1", "telefono": "telephone1", "cellulare": "mobilephone",
+              "argomento": "subject", "descrizione": "description"}
+CAMPI_CONTATTO = {"nome": "firstname", "cognome": "lastname", "ruolo": "jobtitle", "email": "emailaddress1",
+                  "telefono": "telephone1", "cellulare": "mobilephone"}
+CAMPI_OPPORTUNITA = {"argomento": "name", "descrizione": "description", "valore_stimato": "estimatedvalue",
+                     "data_chiusura_stimata": "estimatedclosedate"}
+
+
+def _mappa(campi, mappa):
+    return {mappa[k]: v for k, v in (campi or {}).items() if k in mappa and v not in (None, "")}
+
+
+def aggiorna(entita, id_record, corpo):
+    """PATCH di un record esistente con i soli campi indicati."""
+    if not corpo:
+        raise ErroreCRM("Niente da aggiornare.")
+    api("PATCH", f"{INSIEMI[entita]}({id_record})", corpo)
+    return id_record
+
+
+def crea_lead_da_campi(campi):
+    corpo = _mappa(campi, CAMPI_LEAD)
+    if not corpo.get("lastname"):
+        corpo["lastname"] = corpo.pop("firstname", None) or campi.get("azienda") or "Contatto"
+    corpo.setdefault("subject", (campi.get("argomento") or "Contatto da Peppino")[:200])
+    if campi.get("origine") in ORIGINE_LEAD:
+        corpo["leadsourcecode"] = ORIGINE_LEAD[campi["origine"]]
+    _, id_lead = api("POST", "leads", corpo)
+    if not id_lead:
+        raise ErroreCRM("Dynamics non ha restituito l'id del lead creato.")
+    return id_lead
+
+
+def squalifica_lead(id_lead, motivo=""):
+    """Lead squalificato: stato 2 (Disqualified), motivo 4 (Lost, il predefinito di Dynamics); il motivo va in nota."""
+    if motivo:
+        crea_nota("lead", id_lead, "Lead squalificato", motivo)
+    api("PATCH", f"leads({id_lead})", {"statecode": 2, "statuscode": 4})
+    return id_lead
+
+
+def crea_opportunita(cliente_tipo, cliente_id, campi):
+    """Opportunità per un account o un contatto (il cliente è obbligatorio in Dynamics). Ritorna l'id."""
+    corpo = _mappa(campi, CAMPI_OPPORTUNITA)
+    corpo.setdefault("name", "Opportunità da Peppino")
+    corpo[f"customerid_{cliente_tipo}@odata.bind"] = f"/{INSIEMI[cliente_tipo]}({cliente_id})"
+    _, id_opp = api("POST", "opportunities", corpo)
+    if not id_opp:
+        raise ErroreCRM("Dynamics non ha restituito l'id dell'opportunità creata.")
+    return id_opp
+
+
+def chiudi_persa(id_opportunita, motivo="", data=None):
+    """Opportunità chiusa come persa con l'azione LoseOpportunity (stato 4, Canceled)."""
+    chiusura = {"subject": "Opportunità persa", "opportunityid@odata.bind": f"/opportunities({id_opportunita})"}
+    if motivo:
+        chiusura["description"] = motivo[:2000]
+    if data:
+        chiusura["actualend"] = data
+    api("POST", "LoseOpportunity", {"OpportunityClose": chiusura, "Status": 4})
+    return id_opportunita
+
+
+def crea_attivita_da_campi(entita, id_record, campi):
+    """Telefonata o task con scadenza, collegato al record."""
+    telefonata = campi.get("tipo_attivita") == "telefonata"
+    insieme, suffisso = ("phonecalls", "phonecall") if telefonata else ("tasks", "task")
+    corpo = {
+        "subject": (campi.get("oggetto") or ("Telefonata" if telefonata else "Attività"))[:200],
+        "description": campi.get("descrizione") or None,
+        "scheduledend": campi.get("scadenza") or None,
+        f"regardingobjectid_{entita}_{suffisso}@odata.bind": f"/{INSIEMI[entita]}({id_record})",
+    }
+    if telefonata:
+        corpo["directioncode"] = True  # in uscita: siamo noi a chiamare
+    _, id_att = api("POST", insieme, {k: v for k, v in corpo.items() if v is not None})
+    return id_att
+
+
+def cerca_opportunita(testo="", cliente_id=None, massimo=8):
+    """Opportunità aperte per argomento e/o cliente: [(tipo, id, descrizione)]."""
+    filtri = ["statecode eq 0"]
+    if testo:
+        filtri.append(f"contains(name,'{_q(testo)}')")
+    if cliente_id:
+        filtri.append(f"_customerid_value eq {cliente_id}")
+    dati, _ = api("GET", "opportunities?$select=opportunityid,name,estimatedvalue,_customerid_value"
+                         f"&$filter={' and '.join(filtri)}&$orderby=modifiedon desc&$top={massimo}")
+    return [("opportunity", o["opportunityid"], " · ".join(x for x in (
+        o.get("name"), o.get("_customerid_value@OData.Community.Display.V1.FormattedValue")) if x))
+        for o in dati.get("value", [])]

@@ -19,9 +19,9 @@ jobs:
     runs-on: [self-hosted, Windows, X64, efesto]
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
 
       - name: Costruisci il pacchetto MSIX
         shell: pwsh
@@ -32,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./strumenti/msix/crea_msix.ps1 -Uscita dist -FirmaDiProva
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: argo-msix
           path: dist/*
