@@ -24,6 +24,8 @@ import voci_core as core
 
 GRAPH = "https://graph.microsoft.com/v1.0"
 SCOPES = ["Calendars.Read", "Mail.ReadWrite", "Tasks.ReadWrite", "User.ReadBasic.All", "Group.Read.All"]
+# Solo per gli appuntamenti che Peppino mette in coda: chiesto all'accesso, usato solo per creare l'evento confermato
+SCOPI_CALENDARIO = ["Calendars.ReadWrite"]
 CACHE = core.APP_HOME / "m365_token.bin"
 RE_EMAIL = re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
 
@@ -82,7 +84,7 @@ def accedi_interattivo():
     Richiede nella registrazione dell'app il redirect URI «http://localhost» (Mobile and desktop applications)."""
     app, cache = _app()
     r = app.acquire_token_interactive(
-        SCOPES, prompt="select_account", timeout=300,
+        SCOPES + SCOPI_CALENDARIO, prompt="select_account", timeout=300,
         success_template="<html><body style='font-family:sans-serif'><h2>Argo è collegato a Microsoft 365.</h2>"
                          "<p>Puoi chiudere questa scheda e tornare ad Argo.</p></body></html>",
         error_template="<html><body style='font-family:sans-serif'><h2>Accesso non riuscito</h2>"
@@ -110,7 +112,7 @@ def _spiega(r):
 def avvia_accesso():
     """Primo passo del codice dispositivo: ritorna il flow con user_code e verification_uri."""
     app, cache = _app()
-    flow = app.initiate_device_flow(scopes=SCOPES)
+    flow = app.initiate_device_flow(scopes=SCOPES + SCOPI_CALENDARIO)
     if "user_code" not in flow:
         raise ErroreM365(flow.get("error_description") or "accesso non avviato")
     return flow
@@ -133,14 +135,17 @@ def scollega():
         pass
 
 
-def _token():
+def _token(scopes=None):
     app, cache = _app()
     acc = app.get_accounts()
     if not acc:
         raise ErroreM365("Account Microsoft 365 non collegato.")
-    r = app.acquire_token_silent(SCOPES, account=acc[0])
+    r = app.acquire_token_silent(scopes or SCOPES, account=acc[0])
     _salva_cache(cache)
     if not r or "access_token" not in r:
+        if scopes:
+            raise ErroreM365("Per creare appuntamenti serve il permesso «Calendars.ReadWrite»: ricollega Microsoft 365 "
+                             "nelle Impostazioni (e, se richiesto, un amministratore dà il consenso nell'app Entra).")
         raise ErroreM365("Accesso scaduto: ricollega Microsoft 365 nelle Impostazioni.")
     return r["access_token"]
 
@@ -168,10 +173,42 @@ def _uscita(metodo, percorso):
         cosa = "bozza di risposta"
     elif percorso.startswith("/me/messages"):
         cosa = "bozza di mail"
+    elif percorso.startswith("/me/events"):
+        cosa = "appuntamento nel calendario"
     else:
         cosa = "dati verso Microsoft 365"
     import uscite
     uscite.registra("Microsoft 365 · " + ("Planner" if "planner" in percorso else "Outlook"), cosa)
+
+
+def crea_evento(campi):
+    """Appuntamento nel calendario Outlook da campi confermati: oggetto, inizio (AAAA-MM-GG HH:MM, ora locale),
+    durata_minuti (60), luogo, partecipanti (email, separate da virgola: Outlook manda loro l'invito), note.
+    Ritorna (id, webLink)."""
+    try:
+        inizio = datetime.strptime(str(campi.get("inizio") or "").strip().replace("T", " ")[:16], "%Y-%m-%d %H:%M")
+    except ValueError:
+        raise ErroreM365("Inizio dell'appuntamento non valido: scrivi «AAAA-MM-GG HH:MM».") from None
+    try:
+        durata = int(float(str(campi.get("durata_minuti") or 60).replace(",", ".")))
+    except ValueError:
+        durata = 60
+    fine = inizio + timedelta(minutes=max(5, durata))
+    evento = {
+        "subject": (campi.get("oggetto") or "Appuntamento")[:255],
+        "start": {"dateTime": inizio.strftime("%Y-%m-%dT%H:%M:00"), "timeZone": "Europe/Rome"},
+        "end": {"dateTime": fine.strftime("%Y-%m-%dT%H:%M:00"), "timeZone": "Europe/Rome"},
+    }
+    if campi.get("luogo"):
+        evento["location"] = {"displayName": str(campi["luogo"])[:255]}
+    if campi.get("note"):
+        evento["body"] = {"contentType": "Text", "content": str(campi["note"])}
+    invitati = destinatari_da_testo(campi.get("partecipanti") or "")
+    if invitati:
+        evento["attendees"] = [{"emailAddress": {"address": d["email"], "name": d["nome"]}, "type": "required"}
+                               for d in invitati]
+    r = graph("POST", "/me/events", evento, token=_token(SCOPI_CALENDARIO))
+    return r.get("id"), r.get("webLink")
 
 
 def graph(metodo, percorso, corpo=None, token=None, testo=False):

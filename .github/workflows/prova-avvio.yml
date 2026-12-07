@@ -11,6 +11,8 @@ on:
     paths:
       - "app/**"
       - "strumenti/prova_avvio.py"
+      - "strumenti/prova_azioni_crm.py"
+      - "strumenti/prova_ponte_inverso.py"
       - "strumenti/elenco_licenze.py"
       - ".github/workflows/prova-avvio.yml"
   pull_request:
@@ -28,8 +30,8 @@ jobs:
     name: Controllo del codice
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Sintassi
@@ -40,6 +42,14 @@ jobs:
           ruff check --select E9,F63,F7,F82 --target-version py312 app strumenti
       - name: Traduzioni (inglese, spagnolo, tedesco)
         run: python strumenti/controlla_traduzioni.py --severo
+      - name: Coda delle azioni CRM (Taccuino Plus, Dynamics finto)
+        run: |
+          pip install --quiet numpy
+          python strumenti/prova_azioni_crm.py
+      - name: Ponte inverso (telefono finto)
+        run: |
+          pip install --quiet numpy cryptography zeroconf
+          python strumenti/prova_ponte_inverso.py
 
   avvio:
     name: Avvio su ${{ matrix.nome }}
@@ -57,8 +67,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-dependency-glob: app/requisiti.lock
@@ -74,7 +84,7 @@ jobs:
         if: always()
         shell: bash
         run: ${{ matrix.python }} strumenti/elenco_licenze.py licenze-librerie-${{ matrix.nome }}.md
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: licenze-librerie-${{ matrix.nome }}

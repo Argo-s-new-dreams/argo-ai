@@ -50,8 +50,11 @@ def imposta(codice: str) -> None:
             _catalogo = {}
 
 
-def tr(testo: str, **campi) -> str:
-    """Il testo nella lingua dell'interfaccia, con i campi già inseriti."""
+def tr(testo: str, /, **campi) -> str:
+    """Il testo nella lingua dell'interfaccia, con i campi già inseriti.
+
+    `testo` è solo posizionale: così un campo può chiamarsi {testo} (es. «Incontro ricevuto dall'iPhone: {testo}»).
+    """
     tradotto = _catalogo.get(testo) or testo
     if not campi:
         return tradotto
