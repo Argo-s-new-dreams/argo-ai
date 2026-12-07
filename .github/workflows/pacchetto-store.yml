@@ -46,3 +46,5 @@ jobs:
         run: |
           Get-ChildItem Cert:\CurrentUser\My | Where-Object FriendlyName -eq "Argo AI - firma di prova" | Remove-Item -ErrorAction SilentlyContinue
           Remove-Item (Join-Path ([IO.Path]::GetTempPath()) "argo-msix") -Recurse -Force -ErrorAction SilentlyContinue
+          # i due .msix (~2 GB) restano negli artefatti: tenerli qui rallentava di 16 minuti il checkout della build dopo
+          Remove-Item dist -Recurse -Force -ErrorAction SilentlyContinue
