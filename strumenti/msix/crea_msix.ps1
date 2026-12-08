@@ -34,6 +34,23 @@ Copy-Item $sorgPy.FullName (Join-Path $Pkg "python") -Recurse
 $Py = Join-Path $Pkg "python\python.exe"
 & $Py -c "import sys, sysconfig; print(sys.version, sysconfig.get_platform())"
 
+Passo "Runtime Visual C++ accanto a python.exe (un PC appena installato puo' non averlo)"
+# torch e PySide6 chiedono vcruntime140_1.dll e msvcp140.dll: su un Windows pulito possono mancare
+# (07/12/2026, efesto appena ripristinato). Copia locale ammessa dalla licenza del Redistributable;
+# Windows cerca prima nella cartella di python.exe, quindi nel pacchetto vale questa copia.
+$dirPyPkg = Join-Path $Pkg "python"
+$vcObbligatorie = "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll"
+$vcFacoltative = "msvcp140_1.dll", "msvcp140_2.dll", "msvcp140_atomic_wait.dll", "msvcp140_codecvt_ids.dll", "concrt140.dll", "vcomp140.dll"
+foreach ($dll in $vcObbligatorie + $vcFacoltative) {
+    $sorg = Join-Path $env:SystemRoot "System32\$dll"
+    if (Test-Path $sorg) {
+        Copy-Item $sorg $dirPyPkg -Force
+        Write-Host "  $dll  $((Get-Item $sorg).VersionInfo.FileVersion)"
+    } elseif ($vcObbligatorie -contains $dll) {
+        throw "$dll non trovata in System32: installa il Visual C++ Redistributable x64 sulla macchina di build"
+    }
+}
+
 Passo "Librerie da requisiti.lock (versioni fisse, hash verificati)"
 uv pip install --python $Py --system --break-system-packages --require-hashes --no-cache `
     -r (Join-Path $Radice "app\requisiti.lock") | Out-Host
@@ -91,6 +108,20 @@ try:
     tc = 'ok'
 except Exception as e:
     tc = 'NON disponibile (%s)' % str(e)[:120]
+import ctypes, os
+k32 = ctypes.WinDLL('kernel32')
+k32.GetModuleHandleW.restype = ctypes.c_void_p
+def percorso_dll(nome):
+    h = k32.GetModuleHandleW(nome)
+    if not h:
+        return None
+    buf = ctypes.create_unicode_buffer(1024)
+    k32.GetModuleFileNameW(ctypes.c_void_p(h), buf, 1024)
+    return buf.value
+cartella_py = os.path.dirname(sys.executable).lower()
+for dll in ('vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll'):
+    p = percorso_dll(dll)
+    assert p and p.lower().startswith(cartella_py), 'runtime C++ non preso dal pacchetto: %s -> %s' % (dll, p)
 print('OK Argo', trascrittore.VERSIONE, '| torch', torch.__version__, '| ffmpeg', ff, '| torchcodec', tc)
 "@
     if ($LASTEXITCODE -ne 0) { throw "la prova di importazione non e' riuscita" }
