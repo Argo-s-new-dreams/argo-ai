@@ -2,6 +2,12 @@
 
 Le versioni hanno il formato `AAAAMMGG.HHMM` (ora di Roma). Il manuale completo è in [docs/MANUALE.md](docs/MANUALE.md).
 
+## Distribuzione, 13/12/2026: download e codice separati
+- **Gli aggiornamenti continuano a funzionare come prima.** Argo li cerca sempre in `Argo-s-new-dreams/argo-ai`, sia sul canale Lab sia sul canale Pro, e non serve reinstallare nulla.
+- `argo-ai` contiene ora solo quello che si scarica: l'app, gli installer, la documentazione e le release Pro firmate (Ed25519). Lo sviluppo, la CI e gli strumenti stanno in un repository privato.
+- Le release 20261116.0951 e 20261116.1818 sono state ricaricate identiche: stessi tag, stessi file, stesse impronte SHA-256, stessa firma.
+- Ogni nuova versione arriva su `argo-ai` in automatico dalla CI, che firma il manifesto e controlla le impronte dopo il caricamento.
+
 ## 20261130.1337: riserva OneDrive per gli incontri dal telefono
 - **☁️ Riserva OneDrive** (menu *Telefoni collegati*): quando telefono Android e computer non si vedono in rete locale (cliente, hotel, 4G), il telefono lascia gli incontri nella cartella di Argo sul tuo OneDrive e il computer li prende ogni minuto, li importa e li cancella.
 - I file sono **cifrati** (AES-256-GCM) con una chiave che conoscono solo il computer e il telefono abbinati: OneDrive vede dati illeggibili. Argo usa solo la sua cartella (permesso *Files.ReadWrite.AppFolder*). Le **impronte vocali non passano mai** da OneDrive.
